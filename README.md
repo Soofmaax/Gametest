@@ -1,6 +1,6 @@
 # Gametest — Mission 01 : Blackout
 
-Dépôt privé du jeu, titre final à définir. **Prototype jouable pour PC x86-64, Godot 4.8 stable et GDScript.** Budget utilisé pour les outils et les ressources du jeu **0 €**.
+Titre de travail du jeu, limité à la mission 01. **Prototype PC x86-64 et version de test Android, Godot 4.8 stable et GDScript.** Budget utilisé pour les outils et les ressources du jeu **0 €**.
 
 ## La nuit du 14 août 2003
 
@@ -8,7 +8,13 @@ La panne touche New York dans l’après-midi. À 23 h dans cette fiction, des v
 
 Cette version de la [PR #7](https://github.com/Soofmaax/Gametest/pull/7) réunit les deux voies, les deux extractions et quatre découvertes facultatives. La [recherche documentaire](docs/RECHERCHE.md) distingue les données consultées, les reconstitutions et les références encore inaccessibles. Le projet reste limité à la mission 01.
 
-## Jouer à Blackout
+## Jouer sur Android
+
+Ouvrir `Blackout-0.9.1.apk` sur un appareil ARM 64 ou 32 bits avec Android 7.0+ et OpenGL ES 3.0. Le portage du [ticket #9](https://github.com/Soofmaax/Gametest/issues/9) fonctionne en paysage. Utiliser les flèches à gauche et les actions à droite. Pour sauter en courant avec deux pouces, maintenir une direction et glisser de **Courir** vers **Saut**. La pause se trouve en haut à droite. Les graphismes allégés sont actifs par défaut. Les deux extractions, les découvertes et les points de reprise suivent les règles PC.
+
+[Installation, captures et export APK](docs/ANDROID.md) · [Vérifications et limites Android](docs/VALIDATION-ANDROID.md)
+
+## Jouer sur PC
 
 Décompresser l’archive de sa plateforme et lancer `Blackout.exe` ou `./Blackout.x86_64`. Sous Linux, si nécessaire, rendre le fichier exécutable avec `chmod +x Blackout.x86_64`. Le jeu fonctionne hors ligne avec un pilote OpenGL 3.3 et un dossier utilisateur accessible en écriture pour les sauvegardes. Les paquets sont générés dans `builds/`, exclu du suivi Git. L’exécutable Windows est non signé.
 
@@ -29,7 +35,7 @@ Au quai, pousser le chariot depuis sa droite, sauter dessus puis grimper à l’
 | Interagir, se cacher ou ressortir | E | Bouton gauche |
 | Pause | Échap | Start |
 
-- Le guide de terrain et les options sont accessibles depuis le titre et la pause. Les commandes de jeu se réaffectent dans **Options → Commandes**. F3 affiche les données de débogage.
+- Le guide de terrain et les options sont accessibles depuis le titre et la pause. Sur PC, les commandes de jeu se réaffectent dans **Options → Commandes**. F3 affiche les données de débogage.
 - Les sous-titres, les indicateurs de bruit et de direction, le son, la spatialisation stéréo et la réduction des secousses et clignotements sont réglables.
 - Sauvegarde automatique au départ, après la première patrouille et lors de la prise du module. **Reprendre** restaure le dernier point. Relancer une nouvelle mission remplace cette sauvegarde. Fichiers `blackout-v1.save` et `controls.cfg` dans le dossier utilisateur de Godot, en général `%APPDATA%/Godot/app_userdata/Blackout` sous Windows ou `~/.local/share/godot/app_userdata/Blackout` sous Linux.
 
@@ -47,15 +53,16 @@ La simulation tourne à 60 Hz. `game/mission.gd` pilote les modes de jeu. `game/
 
 ## Tester et exporter
 
-Avec Bash et GNU timeout, `tests/run.sh` importe les ressources et exécute la suite. Sous Windows, chaque test peut être lancé séparément avec Godot. La suite croise les deux météos, les deux voies à l’aller et au retour et les deux téléphones. Elle relance Godot dans un second processus pour vérifier la sauvegarde. Sur le trajet A par les toits, un essai retire toutes les positions des Agents et les obstacles à plus de trois mètres des données transmises au pilote. Les temps des pilotes automatiques ne mesurent pas la difficulté humaine.
+Avec Bash et GNU timeout, `tests/run.sh` importe les ressources et exécute la suite. Sous Windows, chaque test peut être lancé séparément avec Godot. La suite croise les deux météos, les deux voies à l’aller et au retour et les lignes A et B. Elle relance Godot dans un second processus pour vérifier la sauvegarde. Sur le trajet A par les toits, un essai retire toutes les positions des Agents et les obstacles à plus de trois mètres des données transmises au pilote. Les temps des pilotes automatiques ne mesurent pas la difficulté humaine.
 
 ```sh
 godot --headless --script res://tests/routes.gd
+godot --headless --fixed-fps 60 --script res://tests/touch.gd -- --touch
 godot --headless --fixed-fps 60 --script res://tests/input_routes.gd
 godot --headless -- --verify
 ```
 
-Installer les modèles d’export officiels **4.8.stable** dans le gestionnaire de modèles de Godot. Les deux préréglages sont dans `export_presets.cfg`. Pour produire les archives avec les licences, utiliser `tools/export_pc.sh` sous Linux avec Bash, zip, unzip et sha256sum. Pour les binaires seuls, après import, utiliser les commandes suivantes.
+Installer les modèles d’export officiels **4.8.stable** dans le gestionnaire de modèles de Godot. Les deux préréglages PC et le préréglage Android sont dans `export_presets.cfg`. Pour produire les archives avec les licences, utiliser `tools/export_pc.sh` sous Linux avec Bash, zip, unzip et sha256sum. Pour les binaires seuls, après import, utiliser les commandes suivantes.
 
 ```sh
 mkdir -p builds/windows builds/linux

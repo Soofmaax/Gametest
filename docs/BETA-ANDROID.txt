@@ -1,0 +1,41 @@
+BLACKOUT   /   MISSION 01                              Bêta Android 0.9.1
+
+Essai privé et gratuit. Le jeu fonctionne hors ligne. Il ne consulte aucun
+serveur. Le numéro de la bêta se trouve en haut à droite du menu d’accueil.
+
+NOUVEAUTÉS
+0.9.1  Numéro de version à l’accueil. Mise à jour du paquet de test 0.9.0.
+0.9.0  Premier essai Android. Paysage, commandes à plusieurs doigts, pause
+       en arrière-plan, qualité allégée, extractions A et B et quatre indices.
+
+INSTALLER
+1. Prévoir Android 7.0 ou plus récent, processeur ARM et OpenGL ES 3.0.
+   Extraire le ZIP si nécessaire. Ouvrir Blackout-0.9.1.apk sur le téléphone.
+2. Seulement si Android le demande, autoriser temporairement l’application
+   qui ouvre ce fichier à installer cette APK. Garder Play Protect actif.
+3. Choisir Installer ou Mettre à jour. Retirer ensuite cette autorisation.
+   Les fichiers du jeu et les points de reprise restent privés sur l’appareil.
+
+METTRE À JOUR
+Surveillez les annonces sur le canal privé convenu. Comparez le numéro
+annoncé à celui du menu, puis ouvrez la nouvelle APK et confirmez la mise à jour
+Android. Ne désinstallez rien et ne supprimez pas les données de l’application.
+En cas de refus, relevez le message, la version Android et le modèle. Après une
+mise à jour, sélectionnez Reprendre si une partie est déjà en cours.
+
+JOUER
+En paysage, démarrez Nouvelle mission. Allez à gauche vers Main Street.
+Maintenez une direction à gauche de l’écran et Courir à droite. Glissez de
+Courir à Saut pour sauter en pleine course. Utilisez les flèches verticales
+aux échelles, Accroupi pour avancer discrètement et Agir près des objets.
+Rapportez le module à droite. Décrochez avec Agir à Washington (A) ou sous
+l’arche (B). Touchez II ou utilisez Retour pour faire une pause.
+
+RETOUR DE TEST
+Indiquez en privé le modèle du téléphone, la version Android et le numéro
+affiché, puis indiquez la ligne atteinte, les éventuels ralentissements,
+la lisibilité des commandes près de l’encoche et le résultat d’un verrouillage
+suivi d’une reprise. Une capture du problème aide à le reproduire.
+
+SHA-256 de Blackout-0.9.1.apk
+87f3e429764fea92defddc3c706d33e08437cd1b2f6807fc183c178b26bde87a

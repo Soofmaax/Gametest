@@ -1,6 +1,8 @@
 # Mission 01 — rapport de validation
 
-**Version de la PR #7 du 26 décembre 2026.** Les deux extractions ont été atteintes sous Linux et avec l’exécutable Windows sous Wine. Le jeu reste en revue. Les parties sont pilotées automatiquement. Aucune mesure de difficulté humaine n’a été effectuée.
+**Archives PC de la PR #7 du 26 décembre 2026.** Les deux extractions ont été atteintes sous Linux et avec l’exécutable Windows sous Wine. Le jeu reste en revue. Les parties sont pilotées automatiquement. Aucune mesure de difficulté humaine n’a été effectuée.
+
+Le [rapport Android du ticket #9](VALIDATION-ANDROID.md) couvre le portage tactile et les nouveaux essais de non-régression PC. Les empreintes ci-dessous restent celles des archives PC déjà distribuées.
 
 ## Protocole
 
