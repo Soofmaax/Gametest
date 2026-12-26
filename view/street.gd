@@ -4,6 +4,9 @@ extends "res://view/quays.gd"
 
 const Actor = preload("res://view/actor.gd")
 
+const LowDetail = preload("res://view/low_detail.gd")
+var low_quality := false
+var detail: LowDetail
 var establishing := false
 var camera := Camera3D.new()
 var runner := Actor.new()
@@ -31,6 +34,20 @@ func _ready() -> void:
 	missile = make_object({"x":0., "y":0., "kind":"can"})
 
 
+func set_low_quality(enabled: bool) -> void:
+	low_quality = enabled
+	# Les accessoires ne sont construits qu'au premier sync().
+	if not cart:
+		return
+	if enabled and not detail:
+		detail = LowDetail.new()
+		detail.setup(self)
+	if detail and detail.enabled != enabled:
+		detail.apply(self,enabled)
+		detail.road.set_shader_parameter("rainy",shower.visible)
+		detail.road.set_shader_parameter("clock",asphalt.get_shader_parameter("clock"))
+
+
 func project(x:float,y:float) -> Vector2:
 	return camera.unproject_position(Vector3(x,y,0))
 
@@ -47,11 +64,15 @@ func configure(s:Dictionary) -> void:
 func sync(s:Dictionary,dt:float,reduced:bool) -> void:
 	if not cart:
 		configure(s)
+		set_low_quality(low_quality)
 	var t:float = s.time
 	var p:Dictionary = s.p
 	sync_industry(s.module,t,reduced)
 	asphalt.set_shader_parameter("clock",t)
 	set_weather(s.get("rain", true))
+	if low_quality:
+		detail.road.set_shader_parameter("clock",t)
+		detail.road.set_shader_parameter("rainy",shower.visible)
 	if shower.visible:
 		rain.set_shader_parameter("clock",t)
 	asphalt.set_shader_parameter("walker",Vector2(p.x,float(p.y<.03 and absf(p.vx)>.12)))
@@ -71,6 +92,9 @@ func sync(s:Dictionary,dt:float,reduced:bool) -> void:
 			add_child(actor)
 			actor.build(true)
 			guards.append(actor)
+			if detail:
+				detail.collect(actor)
+				detail.apply(self,low_quality)
 		var present:bool = i < s.agents.size() and s.agents[i].state!="disabled"
 		guards[i].visible = present
 		if not present:

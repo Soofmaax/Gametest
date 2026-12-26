@@ -2,6 +2,7 @@ extends "res://view/industry.gd"
 
 var rng := RandomNumberGenerator.new()
 var asphalt := ShaderMaterial.new()
+var road := MeshInstance3D.new()
 var rain := ShaderMaterial.new()
 var shower := MultiMeshInstance3D.new()
 var sky := Environment.new()
@@ -42,7 +43,6 @@ func build_quays() -> void:
 	sun.light_color = Color("bdf8ff")
 	sun.light_energy = 1.9
 
-	var road := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.subdivide_width = 619
 	road.mesh = plane
