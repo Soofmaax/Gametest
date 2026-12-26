@@ -1,0 +1,7 @@
+.godot/
+builds/
+*.tmp
+*.log
+*.pck
+*.exe
+*.x86_64
