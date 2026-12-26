@@ -8,11 +8,19 @@ La panne touche New York dans l’après-midi. À 23 h dans cette fiction, des v
 
 Cette version de la [PR #7](https://github.com/Soofmaax/Gametest/pull/7) réunit les deux voies, les deux extractions et quatre découvertes facultatives. La [recherche documentaire](docs/RECHERCHE.md) distingue les données consultées, les reconstitutions et les références encore inaccessibles. Le projet reste limité à la mission 01.
 
+## Premier essai de la 0.9.2
+
+Pour une découverte sans aide, choisir **Nouvelle mission** et suivre l’Opérateur. L’initiation se joue dans la rue. Elle attend que chaque geste soit réalisé. Elle est active par défaut et peut se désactiver à l’accueil. **Reprendre** conserve une partie plus ancienne. Pour s’entraîner sans toucher à cette partie, ouvrir **Pause → Rejouer l’initiation**.
+
+La pause affiche les commandes actuelles et permet de **rappeler l’objectif**, de passer l’exercice ou de désactiver les sous-titres et l’aide contextuelle. L’option **Repères de bruit et de direction** ajoute une distance et une flèche. Les indications de danger distinguent notamment le soupçon de la poursuite.
+
+[État du ticket #16 et tests](docs/VALIDATION-INITIATION.md) · [Grille pour cinq premiers essais](docs/TEST-HUMAIN.md)
+
 ## Jouer sur Android
 
-Ouvrir `Blackout-0.9.1.apk` sur un appareil ARM 64 ou 32 bits avec Android 7.0+ et OpenGL ES 3.0. Le portage du [ticket #9](https://github.com/Soofmaax/Gametest/issues/9) fonctionne en paysage. Utiliser les flèches à gauche et les actions à droite. Pour sauter en courant avec deux pouces, maintenir une direction et glisser de **Courir** vers **Saut**. La pause se trouve en haut à droite. Les graphismes allégés sont actifs par défaut. Les deux extractions, les découvertes et les points de reprise suivent les règles PC.
+Ouvrir `Blackout-0.9.2.apk` sur un appareil ARM 64 ou 32 bits avec Android 7.0+ et OpenGL ES 3.0. Le portage du [ticket #9](https://github.com/Soofmaax/Gametest/issues/9) fonctionne en paysage. Utiliser les flèches à gauche et les actions à droite. Pour sauter en courant avec deux pouces, maintenir une direction et glisser de **Courir** vers **Saut**. La pause se trouve en haut à droite. Les graphismes allégés sont actifs par défaut. Les deux extractions, les découvertes et les points de reprise suivent les règles PC.
 
-[Installation, captures et export APK](docs/ANDROID.md) · [Vérifications et limites Android](docs/VALIDATION-ANDROID.md)
+[Installation, captures et export APK](docs/ANDROID.md) · [Validation 0.9.2](docs/VALIDATION-INITIATION.md) · [Rapport antérieur 0.9.1](docs/VALIDATION-ANDROID.md)
 
 ## Jouer sur PC
 
@@ -37,7 +45,7 @@ Au quai, pousser le chariot depuis sa droite, sauter dessus puis grimper à l’
 
 - Le guide de terrain et les options sont accessibles depuis le titre et la pause. Sur PC, les commandes de jeu se réaffectent dans **Options → Commandes**. F3 affiche les données de débogage.
 - Les sous-titres, les indicateurs de bruit et de direction, le son, la spatialisation stéréo et la réduction des secousses et clignotements sont réglables.
-- Sauvegarde automatique au départ, après la première patrouille et lors de la prise du module. **Reprendre** restaure le dernier point. Relancer une nouvelle mission remplace cette sauvegarde. Fichiers `blackout-v1.save` et `controls.cfg` dans le dossier utilisateur de Godot, en général `%APPDATA%/Godot/app_userdata/Blackout` sous Windows ou `~/.local/share/godot/app_userdata/Blackout` sous Linux.
+- Sauvegarde à chaque étape de l’initiation, à couvert près de la patrouille ou au départ si on passe l’exercice, puis à Washington et lors de la prise du module. **Reprendre** restaure le dernier point. Relancer une nouvelle mission remplace cette sauvegarde. Fichiers `blackout-v1.save` et `controls.cfg` dans le dossier utilisateur de Godot, en général `%APPDATA%/Godot/app_userdata/Blackout` sous Windows ou `~/.local/share/godot/app_userdata/Blackout` sous Linux.
 
 ## Lancer depuis les sources
 
@@ -56,6 +64,10 @@ La simulation tourne à 60 Hz. `game/mission.gd` pilote les modes de jeu. `game/
 Avec Bash et GNU timeout, `tests/run.sh` importe les ressources et exécute la suite. Sous Windows, chaque test peut être lancé séparément avec Godot. La suite croise les deux météos, les deux voies à l’aller et au retour et les lignes A et B. Elle relance Godot dans un second processus pour vérifier la sauvegarde. Sur le trajet A par les toits, un essai retire toutes les positions des Agents et les obstacles à plus de trois mètres des données transmises au pilote. Les temps des pilotes automatiques ne mesurent pas la difficulté humaine.
 
 ```sh
+godot --headless --script res://tests/tutorial.gd
+godot --headless --script res://tests/guidance.gd
+godot --headless --fixed-fps 60 --script res://tests/intro_controls.gd
+godot --headless --fixed-fps 30 --script res://tests/intro_film.gd -- --touch
 godot --headless --script res://tests/routes.gd
 godot --headless --fixed-fps 60 --script res://tests/touch.gd -- --touch
 godot --headless --fixed-fps 60 --script res://tests/input_routes.gd
@@ -72,7 +84,9 @@ godot --headless --export-release Linux builds/linux/Blackout.x86_64
 
 Pour vérifier le jeu exporté depuis son dossier, lancer `./Blackout.x86_64 --headless -- --verify` ou `.\Blackout.exe --headless -- --verify` sous Windows. Le contrôle utilise une sauvegarde temporaire dédiée et doit finir sur `BLACKOUT TEST OK` dans le journal de Godot. Le mode normal ouvre le menu principal.
 
-## Enregistrer les extractions
+## Filmer l’initiation et les extractions
+
+Pour la démonstration du [ticket #16](https://github.com/Soofmaax/Gametest/issues/16), lancer `tools/record_intro.sh` après import. Godot enregistre le jeu et son mixage en continu à 30 images/s. Le pilote envoie des événements tactiles depuis l’accueil et sort du premier abri. La vidéo est destinée à la revue après le premier essai.
 
 Après l’import, lancer `tools/record.sh A` puis `tools/record.sh B` sous Linux avec affichage X11, FFmpeg (libx264, AAC) et ffprobe. Prévoir environ 1,5 Go disponibles pour les deux AVI et leurs MP4 dans `builds/`. Le mode Movie Maker de Godot capture l’image et le mixage du jeu à 20 images/s. Le pilote attend une première capture avant de repartir du point de reprise. Sur B, il laisse volontairement la ligne A expirer. La sauvegarde des enregistrements est distincte de celle du joueur.
 
