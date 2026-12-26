@@ -93,6 +93,8 @@ func verify():
 	assert(history == ["pause"])
 	assert(screen.controls() == preload("res://game/director.gd").IDLE)
 	screen.queue_free()
-	await create_timer(.25).timeout
+	# Attendre la sortie de l’arbre avant de laisser le mixeur libérer les Ogg.
+	await screen.tree_exited
+	await create_timer(.35).timeout
 	print("OK · zones sûres, préférence mobile isolée, commandes simultanées, pause, initiation et rappel")
 	quit()

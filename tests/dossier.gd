@@ -61,6 +61,7 @@ func run():
 			press(ui,KEY_ESCAPE)
 			assert(ui.page=="" and ui.audio.civil_id=="")
 	ui.queue_free()
-	await create_timer(.25).timeout
+	await ui.tree_exited
+	await create_timer(.35).timeout
 	print("OK · dossier sur A et B, 0 ou 4 indices, options, réécoute et absence de doublons")
 	quit()
