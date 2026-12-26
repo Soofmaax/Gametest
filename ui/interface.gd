@@ -327,9 +327,10 @@ func _menu():
 			]
 			if mobile:
 				tips[0] = "Maintenez ← ou → pour avancer, ↑ ou ↓ pour l’échelle."
-				tips[1] = "Gardez Courir ou Accroupi appuyé. Touchez Saut ou Agir."
+				tips[1] = "Maintenez Courir ou Accroupi. Touchez Saut ou Agir."
+				tips.insert(2, "À deux pouces, glissez de Courir vers Saut pour garder votre vitesse.")
 			for i in tips.size():
-				_text(86, 265+i*46, b.hint(tips[i]), 24 if mobile else 21, AMBER if i < 2 else LIGHT)
+				_text(86, 265+i*(42 if mobile else 46), b.hint(tips[i]), 24 if mobile else 21, AMBER if i < 2 else LIGHT)
 			y = 561
 		"confirm":
 			_badge("NOUVELLE MISSION")

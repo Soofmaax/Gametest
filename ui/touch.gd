@@ -17,6 +17,7 @@ var matrix := Transform2D.IDENTITY
 var normal := StyleBoxFlat.new()
 var pressed := StyleBoxFlat.new()
 var fingers := {}
+var sprint := {}
 var taps := {}
 
 func _init():
@@ -49,16 +50,18 @@ func bounds(id: String) -> Rect2:
 	return Rect2(CENTERS[id]-size/2.,size)
 
 func held(id: String) -> bool:
-	return fingers.values().has(id)
+	return (id == "run" and not sprint.is_empty()) or fingers.values().has(id)
 
 func release():
 	fingers.clear()
+	sprint.clear()
 	taps.clear()
 
 func handle(e: InputEvent) -> bool:
 	var start := e is InputEventScreenTouch
 	if start and (not e.pressed or e.canceled):
 		fingers.erase(e.index)
+		sprint.erase(e.index)
 		return false
 	if not start and not fingers.has(e.index):
 		return false
@@ -68,8 +71,14 @@ func handle(e: InputEvent) -> bool:
 		if bounds(id).has_point(position):
 			hit = id
 			break
-	if hit == "pause":
-		return start
+	if hit == "pause" and start:
+		return true
+	# À deux pouces, descendre de Courir vers Saut sans casser l’élan.
+	# La bande entre les deux touches reste active pendant le glissement.
+	if hit == "run":
+		sprint[e.index] = true
+	elif start or not bounds("run").merge(bounds("jump")).has_point(position):
+		sprint.erase(e.index)
 	if not start and fingers[e.index] == hit:
 		return false
 	fingers[e.index] = hit
