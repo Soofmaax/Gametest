@@ -20,7 +20,7 @@ static func hear(s: Dictionary, x: float, y: float, radius: float, priority: int
 	for a in s.agents:
 		if a.state in ["disabled", "chase", "search"] or a.priority > priority:
 			continue
-		var reach := radius * T.RAIN
+		var reach: float = radius * (T.RAIN if s.get("rain",true) else T.DRY)
 		if Nav.through_wall(s, a.x, a.y + 1.5, x, y + 0.1):
 			reach *= T.WALL
 		var delta := Vector2(a.x - x, a.y - y)
@@ -49,7 +49,9 @@ static func sight(s: Dictionary, a: Dictionary) -> float:
 	rate *= 1.0 if s.light >= 1.0 else 0.5
 	if p.crouch:
 		rate *= T.CROUCH
-	return rate * (1.25 if a.alert > 0 else 1.0)
+	# Brume de chaleur fictive, compensée dès que l’Agent est en alerte.
+	var visibility := 1.0 if s.get("rain",true) else T.HAZE
+	return rate * (1.25 if a.alert > 0 else visibility)
 
 
 static func detect(s: Dictionary, a: Dictionary, dt: float) -> void:

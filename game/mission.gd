@@ -24,6 +24,7 @@ func _ready() -> void:
 	add_child(street)
 	add_child(ui)
 	ui.command.connect(command)
+	s.rain = ui.b.downpour
 	debug_panel.position = Vector2(32,136)
 	debug_panel.add_theme_color_override("font_shadow_color",Color.BLACK)
 	debug_panel.hide()
@@ -54,6 +55,7 @@ func command(action: String) -> void:
 	match action:
 		"new":
 			s = Director.create()
+			s.rain = ui.b.downpour
 			store()
 			mode = "play"
 		"restart","resume":
@@ -79,7 +81,7 @@ func _physics_process(dt: float) -> void:
 		"title": s.time += dt
 		"play":
 			var prev: int = s.slot
-			mode = Director.tick(s,ui.controls(),dt)
+			mode = Director.tick(s,read_controls(),dt)
 			if mode == "caught":
 				delay = 2.
 			elif s.slot != prev:
@@ -90,7 +92,12 @@ func _physics_process(dt: float) -> void:
 				command("restart")
 		"won": s.radio_left = maxf(0.,s.radio_left-dt)
 
+func read_controls() -> Dictionary:
+	return ui.controls()
+
 func render(dt: float) -> void:
+	if mode == "title":
+		s.rain = ui.b.downpour
 	street.establishing = mode != "title"
 	street.sync(s,dt,ui.reduced)
 	ui.sync(mode,s,street,not save.snapshot.is_empty())

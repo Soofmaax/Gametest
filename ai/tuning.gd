@@ -21,4 +21,6 @@ const VIGILANCE := 30.0
 const CAPTURE_RADIUS := 0.8
 const CONTACT_TIME := 0.3
 const RAIN := 0.8
+const DRY := 0.9
+const HAZE := 0.90
 const WALL := 0.5

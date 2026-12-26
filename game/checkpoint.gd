@@ -29,6 +29,8 @@ func load_disk() -> bool:
 		return false
 	var data = file.get_var(false)
 	if data is Dictionary and data.get("version") == 1 and data.has("p") and data.has("slot"):
+		# Les parties du premier prototype se déroulaient sous la pluie.
+		data.merge({"found":[],"note_left":0.,"rain":true})
 		snapshot = data
 		return true
 	return false

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Archives = preload("res://game/archives.gd")
 const Street = preload("res://game/water_street.gd")
 const Player = preload("res://game/player.gd")
 const Nav = preload("res://ai/navigation.gd")
@@ -32,10 +33,16 @@ static func choice(s: Dictionary) -> String:
 		var can := Street.near(s,"can",1.2)
 		if not p.can and can and can.active:
 			return "can"
+		if not p.can:
+			var id := Archives.nearby(s)
+			if id: return id
 	return "throw" if p.can else ""
 
 static func apply(s: Dictionary, action: String) -> void:
 	var p: Dictionary = s.p
+	if Archives.NOTES.has(action):
+		Archives.discover(s,action)
+		return
 	match action:
 		"hide":
 			p.x = Street.near(s,"hide",1.1).x
@@ -73,12 +80,15 @@ static func projectile(s: Dictionary, dt: float) -> void:
 	if s.toss.t >= .65:
 		var x: float = s.toss.to
 		var y := 4. if s.toss.y > 4 and x >= 20 and x <= 75 else 0.
+		s.can_x = x
 		NoiseBus.emit(s,"can",x,y,3)
 		s.toss = {}
 
 static func hint(s: Dictionary) -> String:
 	var p: Dictionary = s.p
 	var action := choice(s)
+	if Archives.NOTES.has(action):
+		return "[use]   "+Archives.NOTES[action].action+"   ·   Indice facultatif"
 	if action and action != "throw":
 		return "[use]   " + ACTIONS[action]
 	if p.push:

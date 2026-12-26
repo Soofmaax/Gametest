@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal command(action: String)
 
+const Dossier = preload("res://ui/dossier.gd")
 const BIND := preload("res://ui/bindings.gd")
 const LINES := preload("res://ui/lines.gd").TEXT
 const TITLE := preload("res://ui/Anton.ttf")
@@ -13,8 +14,8 @@ const AMBER := Color("ffc06e")
 const CORAL := Color("ff7766")
 const PANEL := Color(0.018, 0.045, 0.06, 0.88)
 const BAR := Color(1, 1, 1, 0.14)
-const OPTIONS := ["assist", "subtitles", "reduced", "sound"]
-const TOGGLES := ["Repères de bruit et de direction", "Sous-titres", "Réduire secousses et flashs", "Audio"]
+const OPTIONS := ["assist", "subtitles", "reduced", "sound", "stereo", "downpour"]
+const TOGGLES := ["Repères de bruit et de direction", "Sous-titres", "Réduire secousses et flashs", "Audio", "Spatialisation stéréo", "Pluie fictive  ·  nouvelle partie"]
 var b := BIND.new()
 var audio := preload("res://ui/operator.gd").new()
 var reduced: bool:
@@ -61,10 +62,12 @@ func sync(new_mode: String, state: Dictionary, world: Node3D, save: bool):
 		mode = new_mode
 		_open("")
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if mode in ["play", "caught"] else Input.MOUSE_MODE_VISIBLE
+	audio.pan_strength = float(b.stereo)
 	audio.sync(mode, s, b.sound)
 	canvas.queue_redraw()
 
 func _open(tab: String, row := 0):
+	if page == "archive": audio.listen("")
 	page = tab
 	index = row
 	listen = false
@@ -72,18 +75,19 @@ func _open(tab: String, row := 0):
 
 func _entries() -> Array:
 	match page:
-		"help": return ["Retour"]
+		"archive": return Dossier.entries(s)
+		"sky","help": return ["Retour"]
 		"config": return ["Commandes"] + TOGGLES + ["Retour"]
 		"bind": return BIND.LABELS + ["Rétablir AZERTY", "Rétablir QWERTY", "Retour"]
 		"confirm": return ["Annuler", "Remplacer la sauvegarde"]
 	match mode:
 		"title":
-			var entries := ["Nouvelle mission", "Guide de terrain", "Options", "Quitter"]
+			var entries := ["Nouvelle mission", "Guide de terrain", "Options", Dossier.SKY, "Quitter"]
 			if has_save:
 				entries.push_front("Reprendre")
 			return entries
 		"pause": return ["Continuer", "Dernier point de reprise", "Guide de terrain", "Options", "Menu principal"]
-		"won": return ["Menu principal", "Nouvelle mission", "Quitter"]
+		"won": return [Dossier.HEADING, "Menu principal", "Nouvelle mission", "Quitter"]
 	return []
 
 func _send(cmd: String):
@@ -92,6 +96,8 @@ func _send(cmd: String):
 
 func _back():
 	match page:
+		"archive": _open("")
+		"sky": _open("", _entries_root().find(Dossier.SKY))
 		"bind": _open("config")
 		"help": _open("", _entries_root().find("Guide de terrain"))
 		"config": _open("", _entries_root().find("Options"))
@@ -106,6 +112,11 @@ func _entries_root() -> Array:
 
 func _select():
 	audio.cue("click")
+	if page == "archive" and index != 6:
+		if index >= 2:
+			var id: String = Dossier.Archive.NOTES.keys()[index-2]
+			if id in s.get("found",[]): audio.listen(Dossier.Archive.NOTES[id].sound)
+		return
 	if page == "bind" and index < BIND.ACTIONS.size():
 		listen = true
 		return
@@ -123,6 +134,8 @@ func _select():
 			else:
 				_send("new")
 		"Remplacer la sauvegarde": _send("new")
+		Dossier.HEADING: _open("archive")
+		Dossier.SKY: _open("sky")
 		"Guide de terrain": _open("help")
 		"Options": _open("config")
 		"Commandes":
@@ -207,7 +220,9 @@ func _paint():
 			_text(0, 344, "INTERCEPTÉ", 60, CORAL, 1280, TITLE)
 			_text(0, 393, s.get("reason", "L’Agent est trop près."), 21, LIGHT, 1280)
 		"title", "pause", "won": _menu()
-	if mode in ["play", "won"] and b.subtitles and s.radio_left > 0 and s.radio in LINES:
+	if mode in ["play","won"] and b.subtitles and audio.civil_id:
+		_caption(LINES[audio.civil_id],preload("res://ui/lines.gd").SPEAKER[audio.civil_id])
+	elif page == "" and mode in ["play", "won"] and b.subtitles and s.radio_left > 0 and s.radio in LINES:
 		_caption(LINES[s.radio])
 
 func _menu():
@@ -220,6 +235,20 @@ func _menu():
 	var height := 55
 	var w := 415
 	match page:
+		"archive":
+			Dossier.page(self)
+			y = 210
+			w = 379
+			height = 51
+		"sky":
+			_badge("BROOKLYN    /    2003")
+			_text(82,196,"LE CIEL DE DUMBO",46,LIGHT,-1,TITLE)
+			_text(85,263,"Soirée d’été, bien après la panne.",18,DIM)
+			_text(85,308,"Heure choisie pour la fiction.",18,DIM)
+			_text(85,338,"Ciel calculé depuis Water Street.",18,DIM)
+			Dossier.sky(self,Vector2(485,130))
+			y = 452
+			w = 336
 		"bind":
 			_text(85, 84, "COMMANDES", 46, LIGHT, -1, TITLE)
 			_text(433, 83, "CLAVIER", 15, AMBER)
@@ -253,17 +282,19 @@ func _menu():
 		"config":
 			_badge("RÉGLAGES")
 			_text(84, 196, "OPTIONS", 60, LIGHT, -1, TITLE)
-			y = 240
+			y = 228
+			height = 49
 			w = 507
 		_:
 			if title:
 				_badge("MISSION   /   01")
 				_text(80, 259, "BLACKOUT", 148, LIGHT, -1, TITLE)
 				_text(87, 309, "D U M B O      /      B R O O K L Y N      •      2 0 0 3", 15, DIM)
-				y = 351
-				height = 52
+				y = 341
+				height = 48
 				w = 343
 			elif mode == "won":
+				w = 455
 				_badge("LIGNE   /   "+s.line)
 				_text(84, 209, "EXTRACTION RÉUSSIE", 71, LIGHT, -1, TITLE)
 				_text(86, 252, "Temps de mission    "+_clock(s.time), 20, DIM)
@@ -301,7 +332,7 @@ func _menu():
 func _clock(t: float) -> String:
 	return "%02d:%02d" % [floori(t/60.0), int(t)%60]
 
-func _caption(text: String):
+func _caption(text: String, speaker := "OPÉRATEUR"):
 	var lines := [""]
 	for word in text.split(" "):
 		if lines.back().length() + word.length() > 71:
@@ -312,7 +343,7 @@ func _caption(text: String):
 		w = maxf(w, BODY.get_string_size(part,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x)
 	var y := 674 - (lines.size()-1)*27
 	_box(620-w/2, y-56, w+40, 74+(lines.size()-1)*27, PANEL)
-	_text(0, y-31, "OPÉRATEUR", 14, AMBER, 1280)
+	_text(0, y-31, speaker, 14, AMBER, 1280)
 	for i in lines.size():
 		_text(0, y+i*27, lines[i], 20, LIGHT, 1280)
 
@@ -357,6 +388,11 @@ func _hud():
 		if state:
 			_box(point.x-11,point.y-28,22,25,PANEL)
 			_text(point.x-11,point.y-9,state,20,color,22)
+	if b.assist and audio.hint:
+		_pill(638,109,audio.hint,LIGHT,16)
+	if s.get("note_left",0.) > 0.:
+		var latest: String = s.found.back()
+		_pill(639,54,"+   "+Dossier.Archive.NOTES[latest].title+"    "+str(s.found.size())+"/4",AMBER,16)
 	if s.p.hidden:
 		var spot: Vector2 = street.project(s.p.x,s.p.y+2.0)
 		_pill(spot.x,spot.y,"À COUVERT",DIM,14)

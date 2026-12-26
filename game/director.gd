@@ -11,7 +11,7 @@ const IDLE := {"axis":0., "up":false,"down":false,"use":false,"jump":false,"crou
 
 static func create() -> Dictionary:
 	var s := {
-		"version":1,"p":Player.create(),"time":0., "phase":"out","line":"","light":1.,
+		"version":1,"found":[],"note_left":0.,"rain":false,"p":Player.create(),"time":0., "phase":"out","line":"","light":1.,
 		"blocks":Street.BLOCKS.duplicate(),"objects":Street.objects(),"cart":81.,
 		"door":false,"gate":0.,"module":false,"noise":0.,"toss":{},
 		"agents":[Brain.create(165.,135.,176.,-1), Brain.create(105.,84.,124.,1)],
@@ -112,6 +112,7 @@ static func tick(s: Dictionary, c: Dictionary, dt: float) -> String:
 	if s.phase == "won":
 		return "won"
 	s.time += dt
+	s.note_left = maxf(0.,s.note_left-dt)
 	s.radio_left = maxf(0.,s.radio_left-dt)
 	s.noise = maxf(0.,s.noise-14.*dt)
 	reinforcements(s,dt)
