@@ -16,6 +16,8 @@ var keys := KEYS.duplicate()
 var pad := PAD.duplicate()
 var french := true
 var assist := false
+var tutorial := true
+var help_enabled := true
 var reduced := false
 var subtitles := true
 var sound := true
@@ -26,7 +28,7 @@ var low_quality := true
 var mobile := false
 
 func options() -> Array:
-	var result := ["assist", "reduced", "subtitles", "sound", "downpour", "stereo", "french", "keys", "pad"]
+	var result := ["tutorial", "help_enabled", "assist", "reduced", "subtitles", "sound", "downpour", "stereo", "french", "keys", "pad"]
 	if mobile:
 		result.append("low_quality")
 	return result
@@ -116,9 +118,15 @@ func label(code: int) -> String:
 		return AXES[-100-code] if -100-code < AXES.size() else "Axe %d" % (-100-code)
 	return BUTTONS[-code-1] if -code-1 < BUTTONS.size() else "Bouton %d" % -code
 
+func action_label(action: String) -> String:
+	var i := ACTIONS.find(action)
+	if i < 0:
+		return ""
+	return label(pad[i] if joy else keys[i])
+
 func hint(text: String) -> String:
-	for i in ACTIONS.size():
-		text = text.replace("["+ACTIONS[i]+"]", "["+label(pad[i] if joy else keys[i])+"]")
+	for action in ACTIONS:
+		text = text.replace("["+action+"]", "["+action_label(action)+"]")
 	return text
 
 func controls() -> Dictionary:

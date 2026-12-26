@@ -101,6 +101,8 @@ func gestures() -> bool:
 		return fail("guide")
 	if not await choose("Retour") or ui.page != "":
 		return fail("retour du guide")
+	if not ui.b.tutorial or not await choose("Initiation") or ui.b.tutorial:
+		return fail("désactivation de l’initiation")
 	if not await choose("Nouvelle mission") or main.mode != "play":
 		return fail("démarrage")
 	finger(0,ui.touch.center("left"),true)

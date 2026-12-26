@@ -16,6 +16,7 @@ const LABELS := {
 var matrix := Transform2D.IDENTITY
 var normal := StyleBoxFlat.new()
 var pressed := StyleBoxFlat.new()
+var suggested := StyleBoxFlat.new()
 var fingers := {}
 var sprint := {}
 var taps := {}
@@ -28,6 +29,10 @@ func _init():
 	normal.border_color = Color("ffcd8990")
 	pressed.bg_color = Color("ffc06e")
 	pressed.border_color = Color("f1eee4")
+	suggested.set_corner_radius_all(20)
+	suggested.set_border_width_all(5)
+	suggested.bg_color = Color("673812f2")
+	suggested.border_color = Color("ffcb73")
 
 func fit(safe: Rect2):
 	var area := FRAME.intersection(safe)
@@ -99,15 +104,21 @@ func hint(text: String) -> String:
 	if text.begins_with("[left]"):
 		return "←  →   Marcher     •     Maintenir Courir"
 	text = text.replace("[use]   ", "Agir   •   ").replace("   ·   Indice facultatif","   ·   Indice")
+	return tokens(text)
+
+func tokens(text: String) -> String:
 	for id in LABELS:
 		text = text.replace("["+id+"]", LABELS[id])
 	return text
 
 func draw(ui):
+	var task: Dictionary = ui.s.get("lesson",{})
+	var focus: PackedStringArray = task.get("action","").split("+",false)
 	for id in CENTERS:
 		var r := bounds(id).grow(-3)
 		var active := held(id)
-		ui.canvas.draw_style_box(pressed if active else normal,r)
+		var style := suggested if id in focus else normal
+		ui.canvas.draw_style_box(pressed if active else style,r)
 		if id == "pause":
 			for x in [-12,4]:
 				ui.canvas.draw_rect(Rect2(r.get_center()+Vector2(x,-16),Vector2(8,32)),ui.LIGHT)
@@ -118,15 +129,15 @@ func draw(ui):
 
 func menu(page: String, mode: String) -> Rect2:
 	match page:
-		"config": return Rect2(82,159,641,65)
+		"config": return Rect2(82,110,641,58)
 		"archive": return Rect2(82,210,387,61)
 		"help": return Rect2(82,566,449,80)
 		"sky": return Rect2(82,450,368,80)
 		"confirm": return Rect2(82,310,515,80)
 	match mode:
-		"title": return Rect2(82,300,468,65)
+		"title": return Rect2(82,296,468,56)
 		"won": return Rect2(82,268,545,66)
-	return Rect2(82,277,525,77)
+	return Rect2(82,165,507,57)
 
 func caption(ui,text: String,speaker: String):
 	var lines := [""]

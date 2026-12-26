@@ -23,6 +23,12 @@ func check_all() -> bool:
 		return false
 	if not await choose("Nouvelle mission") or main.mode != "play":
 		return fail("entrée tactile")
+	if not main.s.get("lesson",{}) or not await capture("initiation"):
+		return fail("première consigne")
+	tap(ui.touch.center("pause"))
+	await settle()
+	if not await capture("pause-initiation") or not await choose("Passer l’initiation"):
+		return fail("passage de l’initiation")
 	finger(0,ui.touch.center("left"),true)
 	finger(1,ui.touch.center("run"),true)
 	Input.flush_buffered_events()

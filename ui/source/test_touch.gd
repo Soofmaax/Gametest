@@ -13,6 +13,14 @@ func press(id: String, finger: int, down := true):
 	e.pressed = down
 	screen._input(e)
 
+func choose(text: String):
+	var i := screen._entries().find(text)
+	assert(i >= 0)
+	var e := InputEventScreenTouch.new()
+	e.position = screen.targets[i].get_center()
+	e.pressed = true
+	screen._input(e)
+
 func verify():
 	screen.mobile = true
 	screen.b.profile = "user://touch-ui-%d.tmp" % OS.get_process_id()
@@ -36,6 +44,28 @@ func verify():
 	screen.b.low_quality = true
 	screen.b.load_settings()
 	assert(not screen.low_quality)
+	choose("Retour")
+	assert(screen.page == "" and screen.b.tutorial)
+	choose("Initiation")
+	assert(not screen.b.tutorial)
+	screen.sync("pause",state,null,true)
+	choose("Rejouer l’initiation")
+	assert(history.pop_back() == "replay_tutorial")
+	state.lesson = {"action":"left+jump","step":2,"total":10,"text":"Franchis la caisse."}
+	state.practice = true
+	screen.sync("play",state,null,true)
+	screen.sync("pause",state,null,true)
+	choose("Retour à la partie")
+	assert(history.pop_back() == "leave_practice")
+	state.practice = false
+	screen.sync("play",state,null,true)
+	screen.sync("pause",state,null,true)
+	choose("Passer l’initiation")
+	assert(history.pop_back() == "skip_tutorial")
+	choose("Rappeler l’objectif")
+	assert(history.pop_back() == "remind")
+	assert(screen.Guidance.caption(screen,"[jump] et [use]") == "Saut et Agir")
+	assert(screen.Guidance.caption(screen,"[left] sous la poutre") == "← sous la poutre")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(screen.b.profile))
 	screen.sync("play",state,null,true)
 	press("left",0)
@@ -64,5 +94,5 @@ func verify():
 	assert(screen.controls() == preload("res://game/director.gd").IDLE)
 	screen.queue_free()
 	await create_timer(.25).timeout
-	print("OK · zones sûres, préférence mobile isolée, commandes simultanées et pause")
+	print("OK · zones sûres, préférence mobile isolée, commandes simultanées, pause, initiation et rappel")
 	quit()
