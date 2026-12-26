@@ -18,7 +18,7 @@ static func create() -> Dictionary:
 		"events":[],"reason":"","radio":"intro","radio_left":6.,"stage":0,
 		"reinforce":0.,"ring_in":0.,"timer":0.,"apparition":false,"alert":false,
 		"prompt":"","goal":"","target":0.,"seen_water":false,"water_time":0.,
-		"crossed":false,"slot":0,"cleared":false,"entered":0.
+		"slot":0,"cleared":false,"entered":0.
 	}
 	objective(s)
 	return s
@@ -59,12 +59,21 @@ static func reinforcements(s: Dictionary, dt: float) -> void:
 			s.agents.append(a)
 			break
 
+# Ne pas enregistrer un contact imminent qui ferait boucler la reprise.
+static func safe_to_save(s: Dictionary) -> bool:
+	if s.p.hidden:
+		return true
+	for a in s.agents:
+		if absf(a.x-s.p.x) < 4. and (a.state == "chase" or a.gauge >= 40.):
+			return false
+	return true
+
 static func outbound(s: Dictionary) -> void:
 	var x: float = s.p.x
-	if s.stage == 0 and x < 181:
+	if s.stage == 0 and x < 179:
 		say(s,"patrol")
 		s.stage = 1
-	elif s.stage == 1 and x <= 130:
+	elif s.stage == 1 and x <= 130 and safe_to_save(s):
 		say(s,"crossing")
 		s.stage = 2
 		s.slot = 1
@@ -76,6 +85,8 @@ static func outbound(s: Dictionary) -> void:
 		s.phase = "return"
 		s.slot = 2
 		s.reinforce = WARNING
+		for a in s.agents:
+			a.alert = 30.
 		say(s,"module")
 		s.events.append("checkpoint")
 
@@ -84,6 +95,7 @@ static func inbound(s: Dictionary, dt: float) -> void:
 	if s.phase == "return" and x >= 20.:
 		Phone.switch(s,"A")
 		s.entered = s.time
+	if s.phase == "A" and s.radio == "module" and s.radio_left <= 1.85:
 		say(s,"ring")
 	if s.phase == "A" and not s.cleared and x >= 60:
 		say(s,"clear")

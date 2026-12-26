@@ -5,6 +5,7 @@ signal command(action: String)
 const BIND := preload("res://ui/bindings.gd")
 const LINES := preload("res://ui/lines.gd").TEXT
 const TITLE := preload("res://ui/Anton.ttf")
+const BODY := preload("res://ui/DejaVuSans.ttf")
 const INK := Color("091419")
 const LIGHT := Color("f1eee4")
 const DIM := Color("aac2c4")
@@ -186,7 +187,7 @@ func _input(e: InputEvent):
 
 # Les coordonnées de texte désignent la ligne de base.
 func _text(x: float, y: float, text: String, size: int, color := LIGHT, width := -1.0, font: Font = null):
-	canvas.draw_string(font if font else ThemeDB.fallback_font, Vector2(x, y), text,
+	canvas.draw_string(font if font else BODY, Vector2(x, y), text,
 		HORIZONTAL_ALIGNMENT_CENTER if width > 0 else HORIZONTAL_ALIGNMENT_LEFT, width, size, color)
 
 func _box(x, y, w, h, color: Color):
@@ -308,7 +309,7 @@ func _caption(text: String):
 		lines[-1] += (" " if lines[-1] else "") + word
 	var w := 0.0
 	for part in lines:
-		w = maxf(w, ThemeDB.fallback_font.get_string_size(part,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x)
+		w = maxf(w, BODY.get_string_size(part,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x)
 	var y := 674 - (lines.size()-1)*27
 	_box(620-w/2, y-56, w+40, 74+(lines.size()-1)*27, PANEL)
 	_text(0, y-31, "OPÉRATEUR", 14, AMBER, 1280)
@@ -316,7 +317,7 @@ func _caption(text: String):
 		_text(0, y+i*27, lines[i], 20, LIGHT, 1280)
 
 func _pill(x: float, y: float, text: String, color: Color, fs := 18):
-	var w := ThemeDB.fallback_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
+	var w := BODY.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x
 	x = clampf(x, w/2.0+25, 1255-w/2.0)
 	_box(x-w/2.0-14,y-fs-8,w+28,fs+21,PANEL)
 	_text(x-w/2.0,y,text,fs,color)
@@ -326,7 +327,7 @@ func _hud():
 	if b.assist:
 		var dist: float = s.target-s.p.x
 		goal += "     %s  %d m" % ["←" if dist < 0 else "→", ceili(absf(dist))]
-	var width := ThemeDB.fallback_font.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+	var width := BODY.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
 	_box(34,31,width+39,45,PANEL)
 	_box(34,31,3,45,AMBER)
 	_text(53,60,goal,18)
@@ -362,6 +363,6 @@ func _hud():
 	if s.prompt:
 		var hint := b.hint(s.prompt)
 		var font_size := 19
-		if ThemeDB.fallback_font.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x > 1180:
+		if BODY.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x > 1180:
 			font_size = 15
 		_pill(640,577,hint,AMBER,font_size)

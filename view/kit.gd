@@ -84,6 +84,7 @@ func flush() -> void:
 
 func letters(parent:Node,x:float,y:float,z:float,words:String,tone:String,size:float=0.4) -> void:
 	var label := Label3D.new()
+	label.font = preload("res://ui/DejaVuSans.ttf")
 	label.position = Vector3(x,y,z)
 	label.text = words
 	label.font_size = 64

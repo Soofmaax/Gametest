@@ -4,6 +4,7 @@ extends "res://view/quays.gd"
 
 const Actor = preload("res://view/actor.gd")
 
+var establishing := false
 var camera := Camera3D.new()
 var runner := Actor.new()
 var guards := []
@@ -56,9 +57,10 @@ func sync(s:Dictionary,dt:float,reduced:bool) -> void:
 	lock_light.visible = s.gate<=0 or (s.gate<3 and not reduced and sin(t*14) > 0)
 	door.rotation.y = -1.54 if s.door else 0.
 	apparition.visible = s.apparition
-	apparition.position = Vector3(p.x + 5.2 + sin(t*1.5), 4.1 if p.y>3. else .1, -.86)
+	apparition.position = Vector3(72. - (6.-s.radio_left)*2.1, 4.1 if p.y>3. else .1, -.86)
 	animate_toss(s.toss)
 	runner.pose(p,t,dt)
+	runner.pack.visible = s.module
 	var danger := false
 	for i in maxi(guards.size(),s.agents.size()):
 		if i >= guards.size():
@@ -87,7 +89,10 @@ func sync(s:Dictionary,dt:float,reduced:bool) -> void:
 				item.scale.y = .32
 			else:
 				item.scale.y = 1.
-		elif obj.kind in ["A","B"] and not reduced:
+		elif obj.kind in ["A","B"]:
+			if reduced:
+				item.scale = Vector3.ONE
+				continue
 			item.scale = Vector3.ONE*(1.+.11*sin(t*9.))
 	frame_player(p,t,dt,danger,reduced)
 
@@ -115,12 +120,17 @@ func frame_player(p:Dictionary,t:float,dt:float,danger:bool,reduced:bool) -> voi
 		focus = target
 		zoom = float(danger)
 	var shake := 0.0 if reduced else zoom*sin(19.*t)*.034
-	camera.fov = 30.0 + zoom*4.3
+	# Plan large sur la grille au départ. Le contrôle reste immédiat.
+	var wide := 0.0
+	if establishing and not reduced:
+		wide = (1.-smoothstep(.85,3.8,t)) * smoothstep(194.,201.,p.x)
+	camera.fov = 30.0 + zoom*4.3 + wide*14.
 	# Changement de perspective léger aux carrefours, caméra toujours
 	# du côté libre des façades et dans l'axe du passage praticable.
 	var turn := smoothstep(194.,206.,focus.x)-1.38*smoothstep(208.,222.,focus.x)
-	camera.position = focus + Vector3(4.8*turn-.55,3.54+shake,21.)
-	camera.look_at(focus)
+	var center := focus + Vector3(6.*wide,1.3*wide,0.)
+	camera.position = center + Vector3(4.8*turn-.55,3.54+shake,21.)
+	camera.look_at(center)
 
 
 func make_crate(x:float,mobile:bool) -> Node3D:
@@ -242,11 +252,16 @@ func make_object(obj:Dictionary) -> Node3D:
 			haze(n,0,2.52,0,4.4,2.42,ICE,.42)
 			letters(n,0,2.28,.04,"—   —",ICE,.34)
 		"metal":
-			box(n,0,.049,.46,3.12,.084,1.61,"87979c")
+			if x == 218.:
+				for i in 3:
+					box(n,0,.075+i*.15,.46,3.2-i*.8,.15,1.61,STEEL)
+				n.position.y = .45
+			box(n,0,.049,.46,1.6 if x==218 else 3.12,.084,1.61,"87979c")
 			for i in 15:
+				if x==218 and abs(i-7)>3: continue
 				box(n,-1.4+i*.2,.1,.42,.089,.047,1.58,INK)
 			for i in 6:
-				box(n,-1.43+i*.51,.081,1.28,.25,.063,.06,ORANGE)
+				box(n,(-1.43+i*.51)*(.5 if x==218 else 1.),.081,1.28,.25,.063,.06,ORANGE)
 		"glass":
 			for i in 28:
 				var pos := rng.randf_range(-1.5,1.5)

@@ -1,7 +1,7 @@
 # Ressources de l’interface et de l’opérateur
 
 - Police de titre [Anton](https://github.com/google/fonts/tree/main/ofl/anton), Copyright 2020 The Anton Project Authors. Police intégrée sans modification, SIL Open Font License 1.1, [texte complet](Anton-OFL.txt). Inclure cette licence avec toute redistribution du jeu.
-- Corps de texte fourni par la police de secours de Godot. Voir les [attributions du moteur](https://godotengine.org/license/).
+- Corps de texte et panneaux 3D en [DejaVu Sans](https://dejavu-fonts.github.io/), version non modifiée de Debian, [licence Bitstream Vera](DejaVu-LICENSE.txt). Voir les [attributions du moteur](https://godotengine.org/license/).
 - Sons et textes originaux du projet. Les bruitages, la pluie et les trois coups de sonnerie sont synthétisés dans [sound.py](source/sound.py) avec des bruits filtrés, des impulsions et des oscillateurs. Aucune musique ni banque d’échantillons externe.
 - Neuf répliques françaises dans [lines.json](source/lines.json), synthèse vocale provisoire locale [eSpeak NG](https://github.com/espeak-ng/espeak-ng) (outil GPLv3+, voix `fr`, paquet `espeakng-loader==0.2.4`). Les répliques sont filtrées pour simuler une liaison radio. Seuls les rendus audio Ogg Vorbis et les sous-titres sont nécessaires à l’exécution. Aucun moteur de synthèse n’est fourni dans le jeu.
 

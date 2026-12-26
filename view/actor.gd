@@ -1,5 +1,6 @@
 extends "res://view/kit.gd"
 
+var pack:Node3D
 var hips:Node3D
 var torso:Node3D
 var legs:Array = []
@@ -48,6 +49,11 @@ func build(guard:bool) -> void:
 		haze(warning,0,0,0,1.2,1.7,ORANGE,.5)
 		scale *= 1.06
 	else:
+		pack = pivot(torso,-.33,.27,0.)
+		box(pack,0,0,0,.14,.33,.32,INK)
+		for j in 3:
+			box(pack,0,j*.09-.09,0,.15,.043,.33,ICE)
+		haze(pack,0,0,0,1.4,1.3,ICE,.5)
 		# Liserés lumineux du sac et brassard pour situer le Runner.
 		box(torso,-.17,.71,.04,.05,.22,.19,BRASS,-.05,true)
 		haze(torso,0,.67,-.18,1.94,1.8,"ffc587",.2)

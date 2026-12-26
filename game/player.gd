@@ -23,7 +23,8 @@ static func ladder(s: Dictionary) -> float:
 	var p: Dictionary = s.p
 	if absf(p.x-Nav.WEST) < 1.15:
 		return Nav.WEST
-	if absf(p.x-Nav.EAST) < 1.2 and (p.y >= Nav.ROOF or s.cart <= Street.CART_STOP):
+	var reach := 2.2 if p.y == HEIGHT else 1.2
+	if absf(p.x-Nav.EAST) < reach and (p.y >= Nav.ROOF or s.cart <= Street.CART_STOP):
 		return Nav.EAST
 	return -1.
 
@@ -75,7 +76,7 @@ static func horizontal(s: Dictionary, dt: float) -> void:
 
 static func vertical(s: Dictionary, dt: float) -> void:
 	var p: Dictionary = s.p
-	var floor_y := 0.
+	var floor_y := Nav.stair_height(p.x)
 	var above: bool = p.x >= Nav.WEST and p.x <= Nav.EAST
 	if above and p.y >= Nav.ROOF:
 		floor_y = Nav.ROOF
@@ -89,7 +90,7 @@ static func vertical(s: Dictionary, dt: float) -> void:
 	if above and p.y < Nav.ROOF and y > 2.25 and p.vy > 0.:
 		y = 2.25
 		p.vy = 0.
-	if y <= floor_y:
+	if y <= floor_y or (p.ground and p.y-floor_y < .16):
 		if not p.ground and p.top-floor_y > 0.65:
 			NoiseBus.emit(s,"box" if floor_y == HEIGHT else "land",p.x,floor_y,2)
 		p.top = floor_y
@@ -125,7 +126,8 @@ static func tick(s: Dictionary, c: Dictionary, dt: float) -> void:
 		climb(s,dt)
 		return
 	var at := ladder(s)
-	var ascend: bool = p.y < Nav.ROOF and (c.jump or c.up)
+	var vault: bool = at == Nav.EAST and p.x >= at and c.axis > 0 and p.y == 0.
+	var ascend: bool = p.y < Nav.ROOF and ((c.jump and not vault) or c.up)
 	if at >= 0 and p.ground and (ascend or (p.y >= Nav.ROOF and c.down)):
 		p.x = at
 		p.climb = true
@@ -139,7 +141,7 @@ static func tick(s: Dictionary, c: Dictionary, dt: float) -> void:
 		climb(s,dt)
 		return
 	if c.axis:
-		p.dir = signi(int(signf(c.axis)))
+		p.dir = int(signf(c.axis))
 	p.crouch = c.crouch and p.ground
 	var speed := SNEAK if p.crouch else (RUN if c.run else WALK)
 	# Sol inondé : le passage couvert impose d'avancer à gué.

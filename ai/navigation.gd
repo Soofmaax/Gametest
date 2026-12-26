@@ -7,6 +7,16 @@ const ROOF := 4.0
 const DOOR := 33.0
 const GATE := 214.0
 const CLEARANCE := 0.4
+const CATWALK := 218.0
+
+# Trois marches vers le passe-câbles métallique sous l’arche.
+static func stair_height(x: float) -> float:
+	var d := absf(x-CATWALK)
+	if d < .8:
+		return .45
+	if d < 1.2:
+		return .30
+	return .15 if d < 1.6 else 0.0
 
 
 static func crosses(x: float, y: float, barrier: float) -> bool:
@@ -102,6 +112,9 @@ static func walk(s: Dictionary, a: Dictionary, waypoint: float, step: float) -> 
 		a.y = maxf(a.y, jump_height(a.x, box))
 	if a.y > 0.0:
 		a.link = "jump"
+	elif stair_height(a.x) > 0.:
+		a.y = stair_height(a.x)
+		a.link = "stairs"
 	elif s.door and absf(a.x - DOOR) <= CLEARANCE:
 		a.link = "door"
 

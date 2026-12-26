@@ -26,7 +26,8 @@ static func choice(s: Dictionary) -> String:
 			return "door"
 		if s.cart > Street.CART_STOP and p.x > s.cart and p.x-s.cart <= 1.6:
 			return "cart"
-		if Street.near(s,"hide",1.1):
+		var niche := Street.near(s,"hide",1.1)
+		if niche and not (s.module and niche.x == 163.):
 			return "hide"
 		var can := Street.near(s,"can",1.2)
 		if not p.can and can and can.active:
@@ -85,6 +86,8 @@ static func hint(s: Dictionary) -> String:
 	if p.climb:
 		return ""
 	if p.ground:
+		if p.y == 0. and p.x >= Nav.EAST and Player.ladder(s) == Nav.EAST and p.dir > 0:
+			return "[jump]   Franchir le chariot      [up]   Grimper"
 		if Player.ladder(s) >= 0:
 			return "[down]   Descendre" if p.y >= 4 else "[jump]   Grimper"
 		if p.y == 0:
@@ -95,6 +98,8 @@ static func hint(s: Dictionary) -> String:
 				return "[jump]   Franchir le chariot"
 			if absf(p.x-75.) < 1.5 and s.cart > Street.CART_STOP:
 				return "Échelle trop haute  ·  Chariot à droite"
+			if s.module and absf(p.x-163.) < 2.:
+				return "Renfoncement éclairé  ·  À découvert"
 			if absf(p.x-Nav.GATE) < 2. and s.gate < 3.:
 				return "Ouverture en cours…" if s.phase == "B" else "Grille verrouillée"
 			if Street.near(s,"A",1.8):

@@ -16,7 +16,11 @@ var disk_error := false
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
-	save.load_disk()
+	var verify := OS.get_cmdline_user_args().has("--verify")
+	if verify:
+		save.path = "user://verification-%d.tmp" % OS.get_process_id()
+	else:
+		save.load_disk()
 	add_child(street)
 	add_child(ui)
 	ui.command.connect(command)
@@ -26,6 +30,8 @@ func _ready() -> void:
 	ui.add_child(debug_panel)
 	render(0.)
 	print("BLACKOUT / 01   ·   ", mode, "   ·   ", s.objects.size(), " objets")
+	if verify:
+		preload("res://game/verification.gd").run.call_deferred(self)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -85,6 +91,7 @@ func _physics_process(dt: float) -> void:
 		"won": s.radio_left = maxf(0.,s.radio_left-dt)
 
 func render(dt: float) -> void:
+	street.establishing = mode != "title"
 	street.sync(s,dt,ui.reduced)
 	ui.sync(mode,s,street,not save.snapshot.is_empty())
 	s.events.clear()

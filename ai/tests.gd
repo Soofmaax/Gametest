@@ -214,7 +214,7 @@ func endurance() -> void:
 				if absf(a.x - b) < 0.5 and a.y < 1.1:
 					check(false, "traversée caisse " + str(a))
 					return
-	for link in ["walk", "jump", "ladder", "door"]:
+	for link in ["walk", "jump", "ladder", "door", "stairs"]:
 		check(links.has(link), "liaison " + link)
 	print("30 min simulées à 60 Hz, quatre rondes ", links)
 
