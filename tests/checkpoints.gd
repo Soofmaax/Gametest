@@ -4,9 +4,43 @@ const Save = preload("res://game/checkpoint.gd")
 const DT := 1./60.
 var use := D.IDLE.duplicate()
 
+func weather_and_legacy_save(path: String):
+	var legacy := D.create()
+	for field in ["rain","found","note_left"]: legacy.erase(field)
+	assert(Save.new(path).freeze(legacy))
+	var disk := Save.new(path)
+	assert(disk.load_disk())
+	var loaded := disk.restore()
+	assert(loaded.rain and loaded.found.is_empty() and loaded.note_left==0.)
+	assert(D.tick(loaded,D.IDLE,DT)=="play")
+	for wet in [false,true]:
+		var s := D.create()
+		s.rain = wet
+		s.found.append("track")
+		assert(disk.freeze(s))
+		s.found.append("box")
+		assert(disk.load_disk())
+		s = disk.restore()
+		assert(s.rain == wet and s.found == ["track"])
+		var a: Dictionary = s.agents[0]
+		a.x = 102.
+		a.dir = 1
+		s.p.x = 105.
+		assert(is_equal_approx(D.Brain.sight(s,a),125. if wet else 112.5))
+		a.alert = 1.
+		assert(is_equal_approx(D.Brain.sight(s,a),156.25))
+		D.Brain.hear(s,109.3,0.,8.,1)
+		assert(a.listen==0.)
+		D.Brain.hear(s,108.8,0.,8.,1)
+		assert((a.listen>0.) == (not wet))
+		D.Brain.hear(s,108.3,0.,8.,1)
+		assert(a.listen>0.)
+	print("OK · ancienne sauvegarde, indices au checkpoint, portée du bruit et vision selon la météo")
+
 func _initialize():
 	use.use = true
 	var path := "user://reprise-test-%s.tmp" % OS.get_process_id()
+	weather_and_legacy_save(path)
 	var save := Save.new(path)
 	var s := D.create()
 	assert(save.freeze(s))
