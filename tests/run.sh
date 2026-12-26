@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 engine=${GODOT:-godot}
 "$engine" --headless --import
-for test in tests/movement ai/tests tests/checkpoints tests/routes tests/input_routes ui/source/test ui/source/test_audio tests/dossier view/check tests/smoke; do
+for test in tests/movement ai/tests tests/checkpoints tests/routes tests/input_routes ui/source/test ui/source/test_audio ui/source/test_touch tests/dossier view/check tests/smoke; do
     echo "== $test =="
     flags=()
     if [[ "$test" == tests/input_routes ]]; then flags=(--fixed-fps 60); fi
@@ -19,3 +19,5 @@ for stage in write read; do
     printf '%s\n' "$output"
     if grep -Eq 'ERROR:|instances were leaked' <<< "$output"; then exit 1; fi
 done
+echo "== tests/touch =="
+timeout 150 "$engine" --headless --fixed-fps 60 --script res://tests/touch.gd -- --touch
