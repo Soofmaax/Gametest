@@ -1,0 +1,57 @@
+# Water Street pendant la panne du 14 août 2003
+
+Carnet de sources de la mission 01, arrêté au 26 décembre 2026 (horloge UTC de l’environnement). Les tableaux distinguent les données lues, les références signalées dans les tickets et les choix de fiction. Une date de classement ou une adresse cadastrale ne permet pas de déduire ce qui était visible depuis le trottoir cette nuit-là.
+
+## Ce que les documents consultés permettent de retenir
+
+| Source et repère vérifié | Échelle et limite | Utilisation dans le prototype |
+|---|---|---|
+| [Major power outage events in continental US](https://github.com/XueweiYan/major-power-outages/blob/64389adc988203893042477247c9f609f2a41952/outage.xlsx), copie chez XueweiYan. Feuille de données, lignes 958 et 973, observations 951 et 966. Débuts enregistrés le 14 août 2003 à 16 h 11 et 16 h 10. | État de New York. Compilation secondaire. Les heures de fin divergent, aucune valeur ne localise le retour du courant sur cette rue. | « Vers 16 h 11 » est cohérent avec le repère du DOT indiqué dans le ticket #2. À 23 h dans le jeu, les capteurs redémarrent sur des batteries fictives. |
+| [NYC Street Centerline, copie de Kieran Healy](https://github.com/kjhealy/nycstreets/tree/009cfddadbccce11827185e1b7fa8f37f160ada8). Environ 246 m par les axes entre Main et Anchorage. | Réseau de rues contemporain. Bonne précision pour les axes, aucune datation des revêtements. | [Mesures, angles, échelle et décors par zone](REPERES.md). |
+| [Historic Places Atlas, fichier des sites](https://github.com/Gobig2026/national-register-open-data/blob/625a4c3fef8c8903228cdd6f4b1172ef022bccea/places.csv). Inscription du Manhattan Bridge le 30 août 1983 (83001694), du DUMBO Industrial District le 22 septembre 2000 (00001151). | Registre fédéral, Kings County, données dérivées du National Park Service. Dates d’inscription uniquement. | Le pont au-dessus de l’East River et le secteur industriel précèdent 2003. Les silhouettes et les proportions de l’arche sont interprétées. |
+| [NYC LPC, données reprises par Josh Greenman](https://github.com/joshgreenman1973/nyc-historic-districts/blob/ddec45b6b546db24c8e4cf04a5508fa87eb09019/districts.json), LP-02279. Désignation du DUMBO Historic District le 18 décembre 2007. | Protection municipale, postérieure à la panne et distincte de l’inscription fédérale. | Notice sur les rails. Leur tracé et l’étendue des pavés en août 2003 restent à vérifier. |
+| [Inventaire de la LPC](https://github.com/joshgreenman1973/nyc-landmark-architects/blob/d52d428d4f36ea0daa503c1f57f1509e6abdf54a/data.js), [méthode de Josh Greenman](https://github.com/joshgreenman1973/nyc-landmark-architects/blob/d52d428d4f36ea0daa503c1f57f1509e6abdf54a/METHODOLOGY.md), extraction annoncée du 20 mai 2026, NYC Open Data gpmc-yuvp. Robert Gair Company, 41–49 Washington / 112–128 Water, William Higginson, béton armé, 1904. | La référence 3000088 est aussi utilisée au 51–59 Washington / 97–119 Front, daté de 1908. Rechercher par numéro **et** adresse. Les entrées 3344163, 3329425, 3346104 et 3329424 décrivent d’autres bâtiments sur Water. | L’indice renvoie au 112–128. Le panneau anglais sur les emballages est écrit pour ce décor. Il ne transcrit aucune inscription vérifiée. |
+| [Deux extractions de GHCN-Daily et calculs astronomiques](METEO.md), NOAA/NCEI, USW00094728. Zéro précipitation mesurable les 14 et 15 août, maximum du 14 à 32,8 °C. | Central Park, données journalières d’une seule station. La météo heure par heure à Brooklyn n’est pas établie. | Nuit chaude et sèche proposée par défaut. Pluie de fiction disponible. |
+| [Légende APOD archivée](https://github.com/jimkang/random-apod/blob/df7f1de59e416583100daf5fbf7d4e3b92657273/apod.json), entrée du 18 août 2003, *Bright Lights, Dark City*, image créditée à Bill Rosen. Quatre vues assemblées, Mars en haut à droite de la Lune, lumières éparses. | Vue depuis le New Jersey vers New York, de l’autre côté de l’Hudson, vers 22 h le 14. Seule la légende a été lue. | Carte céleste calculée pour DUMBO à 23 h vers l’est-sud-est. Aucun photomontage repris, aucune fenêtre attribuée à un bâtiment précis. |
+
+**Droits.** Les mesures de rue proviennent de [nycstreets sous MIT](nycstreets-LICENSE.md). Les extractions servent à contrôler des faits ponctuels. Les données brutes, les photos et les enregistrements restent hors du jeu et du dépôt. Les droits de reproduction des autres documents ne sont pas acquis. Les interprétations, conversions et libellés français sont propres au projet.
+
+Data: [Historic Places Atlas](https://github.com/Gobig2026/national-register-open-data/tree/625a4c3fef8c8903228cdd6f4b1172ef022bccea), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Built on National Register of Historic Places data from the National Park Service and Wikidata identifiers. Downloaded 26 December 2026. Deux notices résumées en français, dates reformattées.
+
+## Documents primaires et fonds à confronter
+
+Les adresses des tickets ci-dessous ont renvoyé un refus d’accès réseau (HTTP 403). Les indications sur leur contenu proviennent des tickets. Les liens vers les deux dossiers du National Archives Catalog sont relevés dans le fichier des sites, sans lecture des dossiers. Aucun fonds n’a été commandé, aucun archiviste contacté. Pour toute image ou tout extrait, vérifier la licence de la pièce et obtenir les droits nécessaires avant usage.
+
+| Éditeur, date ou identifiant | Question documentaire et décision |
+|---|---|
+| [NYC DOT, communiqué 035 de 2008](https://www.nyc.gov/html/dot/html/pr2008/pr08_035.shtml) | Entre Adams et Anchorage. Le ticket #1 attribue au DOT l’usage pour la découpe et le stockage du métal avant ouverture au public. Atelier fermé retenu pour la scène. Les stocks, ouvriers et panneaux sont imaginés. |
+| [NYC LPC, rapport LP-2279 de 2007](https://s-media.nyc.gov/agencies/lpc/lp/2279.pdf), [NPS, district](https://npgallery.nps.gov/AssetDetail/NRIS/00001151), [dossier du district](https://catalog.archives.gov/id/75318369), [dossier du pont](https://catalog.archives.gov/id/75318445) | Rechercher des vues de façades datées, les rails et les limites des travaux. Aucune lettre peinte, cote de l’arche ou matière au mètre près n’est certifiée par ces liens. |
+| [NYU, Center for Brooklyn History](https://findingaids.library.nyu.edu/cbh/cbhm_0017/contents/aspace_e69948fe5237535dde9336d1ee5d328b/), boîte 17, dossier 15, et [Smithsonian Archives of American Art, DUMBO Arts Center, série 7](https://www.aaa.si.edu/collections/dumbo-arts-center-records-16262/series-7) | Pistes de catalogue. Dates, angles depuis Water Street, auteurs des photographies et ayants droit à déterminer pièce par pièce. |
+| [NYC GIS, mosaïques](https://gis.nyc.gov/tiles/) | Rechercher une orthophoto dont le millésime est attesté avant toute nouvelle mesure. Conditions propres à la couche choisie. |
+| [US Department of Energy, panne d’août 2003](https://www.energy.gov/oe/august-2003-blackout), [US DOT, ROSA P 4351](https://rosap.ntl.bts.gov/view/dot/4351/dot_4351_DS1.pdf) | Nord-est des États-Unis, Canada et transports new-yorkais. Les 413 rames et 11 600 intersections cités par le ticket #4 n’ont pas été revérifiés dans le PDF. Le bulletin original reste qualitatif et à l’échelle de la ville. L’organisation fictive exploite la panne sans la provoquer. |
+| [Wired, août 2003](https://www.wired.com/2003/08/wireless-useless-in-blackout/), [WNYC, rétrospective](https://wnyc.org/story/312352-remembering-2003-blackout/) | Vérifier les conditions et le lieu de chaque récit. Le central peut alimenter un appareil analogique simple, alors qu’une base sans fil peut nécessiter le secteur. La disponibilité d’une ligne particulière reste incertaine. |
+| [NWS New York](https://www.weather.gov/okx/centralparkhistorical), [NASA, 18 août 2003](https://science.nasa.gov/image-article/apod-2003-august-18-bright-lights-dark-city/) | [Relevés, calculs et limites](METEO.md). Vérifier les traces de pluie et les valeurs manquantes si les observations horaires deviennent disponibles. |
+
+## Témoignages et images d’actualité
+
+Les récits suivants restent **non consultés**. Ni l’identité des auteurs de messages ni leur présence à DUMBO ne sont établies. Aucune citation ou voix de témoin n’est utilisée. Un témoignage décrit au mieux une expérience locale.
+
+| Piste du ticket | Recoupement possible et limite de l’adaptation |
+|---|---|
+| [DISboards, A voice from the dark](https://www.disboards.com/threads/a-voice-from-the-dark-now-light.422585/) | Fil signalé comme contemporain. Comparer les messages horodatés sur les appels avec Wired. Le dialogue des deux voisins est une scène inventée. |
+| [MetaFilter, Blackout History Project](https://www.metafilter.com/27673/Welcome-to-the-Blackout-History-Project) | Fil signalé comme contemporain. L’heure de début est compatible avec la compilation électrique. Ce rapprochement ne prouve l’arrêt d’aucune horloge. La pendule vers 4 h 11 appartient à un atelier fictif. La Williamsburgh Savings Bank Tower n’a pas été déplacée à DUMBO. |
+| [Andrew Raff, 15 août 2003 selon l’URL](https://www.andrewraff.com/weblog/2003/08/15_blackout.php) | Confronter les sensations de chaleur au lieu et à l’heure du récit. Les deux jours chauds à Central Park ne certifient pas un microclimat sur Water Street. |
+| [Ftrain, As Brooklyn Slowly Drunkened](https://www.ftrain.com/AsBrooklynSlowlyDrunkened) et souvenirs tardifs sur Reddit, sans lien précis | Brooklyn est vaste. Sans date, auteur et quartier vérifiés, conserver seulement la piste de recherche sur l’entraide. Aucune anecdote de commerce attribuée à cette rue. |
+
+Les quatre pages YouTube sont inaccessibles ici (HTTP 403). **Aucune séquence visionnée et aucun minutage validé.** Les intitulés viennent du ticket #6. Dates de tournage, diffuseurs d’origine, crédits et licences restent à établir. Les questions ci-dessous guident le visionnage futur. Aucun son, extrait ou plan n’a été téléchargé ou incorporé.
+
+| Référence vidéo | À examiner si accessible | Précaution géographique |
+|---|---|---|
+| [ABC7 · OI5Q-WFnGlw](https://www.youtube.com/watch?v=OI5Q-WFnGlw) | Chercher les indications de lieu, l’heure et le fonctionnement des feux dans les plans larges. | Isoler les vues identifiées de Manhattan. Ne pas les attribuer à Brooklyn. |
+| [CBS · e2mIHkJywMg](https://www.youtube.com/watch?v=e2mIHkJywMg) | Repérer les sources lumineuses autonomes et les mouvements de piétons au passage à la nuit. | Vérifier la rue avant toute comparaison d’échelle. |
+| [FilmArchivesNYC · QxLdrmlBUQI](https://www.youtube.com/watch?v=QxLdrmlBUQI) | Vérifier la date des plans, les raccords et les éventuels repères du pont. | Un pont filmé depuis une rive n’identifie pas la rue qui passe dessous. |
+| [Piste Queens · lV6IwcnckSo](https://www.youtube.com/watch?v=lV6IwcnckSo) | Rechercher des gestes d’entraide et les contrastes autour des lampes portatives. | Queens selon le ticket, à confirmer. Aucune transposition de façade à DUMBO. |
+
+## Contrôle avant d’ajouter un détail
+
+Écarter l’arche aménagée comme place publique, les stations Citi Bike, les smartphones actuels, le mobilier récent et les tours modernes non datées. Exiger une vue localisée et datée pour reproduire exactement une enseigne. Garder la grille, les coffrets, les Lignes, le quai inondé et les intérieurs dans la fiction. Les [sons et textes originaux](../ui/SOURCES.md) et les [quatre notices](../game/archives.gd) peuvent évoluer sans modifier les règles d’extraction.
