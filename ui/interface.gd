@@ -17,6 +17,10 @@ const BAR := Color(1, 1, 1, 0.14)
 const OPTIONS := ["assist", "subtitles", "reduced", "sound", "stereo", "downpour"]
 const TOGGLES := ["Repères de bruit et de direction", "Sous-titres", "Réduire secousses et flashs", "Audio", "Spatialisation stéréo", "Pluie fictive  ·  nouvelle partie"]
 var b := BIND.new()
+var mobile := OS.has_feature("android") or OS.get_cmdline_user_args().has("--touch")
+var touch := preload("res://ui/touch.gd").new()
+var low_quality: bool:
+	get: return mobile and b.low_quality
 var audio := preload("res://ui/operator.gd").new()
 var reduced: bool:
 	get: return b.reduced
@@ -35,6 +39,12 @@ var blocked_until := 0
 var gradient := GradientTexture2D.new()
 
 func _ready():
+	if mobile:
+		b.mobile = true
+		if b.profile == "user://controls.cfg":
+			b.profile = "user://mobile.cfg"
+		get_viewport().size_changed.connect(_resize_touch)
+		_resize_touch()
 	b.load_settings()
 	layer = 8
 	add_child(audio)
@@ -52,13 +62,35 @@ func controls() -> Dictionary:
 	if Engine.get_physics_frames() <= blocked_until:
 		actions.jump = false
 		actions.use = false
+	if mobile:
+		touch.apply(actions)
 	return actions
+
+func release_touches():
+	touch.release()
+
+func _resize_touch():
+	release_touches()
+	touch.resize(get_viewport())
+	transform = touch.matrix
+	_touch_targets()
+
+func _touch_targets():
+	# Le calcul ne dépend pas du rendu (pause, rotation, exécution headless).
+	if not mobile:
+		return
+	targets.clear()
+	var row := touch.menu(page,mode)
+	for item in _entries():
+		targets.append(touch.matrix*row)
+		row.position.y += row.size.y
 
 func sync(new_mode: String, state: Dictionary, world: Node3D, save: bool):
 	s = state
 	street = world
 	has_save = save
 	if new_mode != mode:
+		release_touches()
 		mode = new_mode
 		_open("")
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if mode in ["play", "caught"] else Input.MOUSE_MODE_VISIBLE
@@ -72,12 +104,13 @@ func _open(tab: String, row := 0):
 	index = row
 	listen = false
 	targets.clear()
+	_touch_targets()
 
 func _entries() -> Array:
 	match page:
 		"archive": return Dossier.entries(s)
 		"sky","help": return ["Retour"]
-		"config": return ["Commandes"] + TOGGLES + ["Retour"]
+		"config": return ["Graphismes allégés" if mobile else "Commandes"] + TOGGLES + ["Retour"]
 		"bind": return BIND.LABELS + ["Rétablir AZERTY", "Rétablir QWERTY", "Retour"]
 		"confirm": return ["Annuler", "Remplacer la sauvegarde"]
 	match mode:
@@ -138,6 +171,9 @@ func _select():
 		Dossier.SKY: _open("sky")
 		"Guide de terrain": _open("help")
 		"Options": _open("config")
+		"Graphismes allégés":
+			b.low_quality = not b.low_quality
+			b.save()
 		"Commandes":
 			column = int(b.joy)
 			_open("bind")
@@ -149,6 +185,20 @@ func _select():
 		"Quitter": _send("quit")
 
 func _input(e: InputEvent):
+	if mobile and (e is InputEventScreenTouch or e is InputEventScreenDrag):
+		if mode == "play":
+			if touch.handle(e):
+				release_touches()
+				_send("pause")
+		elif e is InputEventScreenTouch and e.pressed and not e.canceled:
+			for i in targets.size():
+				if targets[i].has_point(e.position):
+					index = i
+					_select()
+					break
+		return
+	if mobile and e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	var code := b.code_of(e)
 	if code:
 		b.joy = code < 0
@@ -214,7 +264,9 @@ func _badge(text: String):
 
 func _paint():
 	match mode:
-		"play": _hud()
+		"play":
+			_hud()
+			if mobile: touch.draw(self)
 		"caught":
 			_box(0, 0, 1280, 720, Color("060e13cd"))
 			_text(0, 344, "INTERCEPTÉ", 60, CORAL, 1280, TITLE)
@@ -228,6 +280,7 @@ func _paint():
 func _menu():
 	var title := mode == "title" and page == ""
 	canvas.draw_texture_rect(gradient, Rect2(0,0,1280,720), false)
+	if mobile and title: _box(0,0,585,720,Color("020e1444"))
 	if not title:
 		_box(0,0,1280,720,Color("030b10ae"))
 	targets.clear()
@@ -272,24 +325,27 @@ func _menu():
 				"Récupérez le module à gauche. Au retour, décrochez le combiné qui sonne.",
 				"En cas de coupure, rejoignez l’arche. Les repères se règlent dans Options."
 			]
+			if mobile:
+				tips[0] = "Maintenez ← ou → pour avancer, ↑ ou ↓ pour l’échelle."
+				tips[1] = "Gardez Courir ou Accroupi appuyé. Touchez Saut ou Agir."
 			for i in tips.size():
-				_text(86, 265+i*46, b.hint(tips[i]), 21, AMBER if i < 2 else LIGHT)
+				_text(86, 265+i*46, b.hint(tips[i]), 24 if mobile else 21, AMBER if i < 2 else LIGHT)
 			y = 561
 		"confirm":
 			_badge("NOUVELLE MISSION")
 			_text(84, 196, "RECOMMENCER ?", 60, LIGHT, -1, TITLE)
 			_text(86, 247, "Le point de reprise actuel sera effacé.", 21)
 		"config":
-			_badge("RÉGLAGES")
-			_text(84, 196, "OPTIONS", 60, LIGHT, -1, TITLE)
+			if not mobile: _badge("RÉGLAGES")
+			_text(84, 112 if mobile else 196, "OPTIONS", 60, LIGHT, -1, TITLE)
 			y = 228
 			height = 49
 			w = 507
 		_:
 			if title:
 				_badge("MISSION   /   01")
-				_text(80, 259, "BLACKOUT", 148, LIGHT, -1, TITLE)
-				_text(87, 309, "D U M B O      /      B R O O K L Y N      •      2 0 0 3", 15, DIM)
+				_text(80, 235 if mobile else 259, "BLACKOUT", 120 if mobile else 148, LIGHT, -1, TITLE)
+				_text(87, 277 if mobile else 309, "D U M B O      /      B R O O K L Y N      •      2 0 0 3", 15, DIM)
 				y = 341
 				height = 48
 				w = 343
@@ -302,20 +358,28 @@ func _menu():
 				_badge("MISSION   /   01")
 				_text(84, 196, "PAUSE", 60, LIGHT, -1, TITLE)
 				_text(86, 247, s.goal, 21)
-			if mode != "won":
+			if mode != "won" and not mobile:
 				_text(86, 664, "Stick   /   Sélection       A   /   Valider" if b.joy else "↑  ↓   Sélection       Entrée   Valider", 15, DIM)
+	if mobile:
+		var rect := touch.menu(page,mode)
+		w = int(rect.size.x)
+		y = int(rect.position.y)
+		height = int(rect.size.y)
+		_touch_targets()
 	var items := _entries()
 	for i in items.size():
 		var selected := i == index
 		var text_color := AMBER if selected else LIGHT
 		var row := y + height*i
 		var baseline := row+height/2.0+7.0
-		targets.append(Rect2(82,row,w,height))
+		if not mobile: targets.append(Rect2(82,row,w,height))
 		_box(82,row,w,1,BAR)
 		if selected:
 			_box(82,row,w,height,Color("ffb05421"))
 			_box(82,row,4,height,AMBER)
-		_text(103,baseline,items[i],20,text_color)
+		if mobile and not selected:
+			_box(82,row+1,w,height-2,Color("071116b3"))
+		_text(103,baseline,items[i],(24 if page == "archive" else 26) if mobile else 20,text_color)
 		if page == "bind" and i < BIND.ACTIONS.size():
 			for j in 2:
 				var active := selected and j == column
@@ -323,6 +387,9 @@ func _menu():
 				if active:
 					_box(417+j*200,row+3,198,height-6,AMBER)
 				_text(433+j*200,baseline,"…" if active and listen else name,18,INK if active else DIM)
+		elif mobile and page == "config" and i <= OPTIONS.size():
+			var on: bool = low_quality if i == 0 else b.get(OPTIONS[i-1])
+			_text(634,baseline,"OUI" if on else "NON",24,text_color)
 		elif page == "config" and i > 0 and i <= OPTIONS.size():
 			_text(490,baseline,"OUI" if b.get(OPTIONS[i-1]) else "NON",16,text_color)
 		elif selected:
@@ -333,6 +400,9 @@ func _clock(t: float) -> String:
 	return "%02d:%02d" % [floori(t/60.0), int(t)%60]
 
 func _caption(text: String, speaker := "OPÉRATEUR"):
+	if mobile:
+		touch.caption(self,text,speaker)
+		return
 	var lines := [""]
 	for word in text.split(" "):
 		if lines.back().length() + word.length() > 71:
@@ -358,11 +428,17 @@ func _hud():
 	if b.assist:
 		var dist: float = s.target-s.p.x
 		goal += "     %s  %d m" % ["←" if dist < 0 else "→", ceili(absf(dist))]
-	var width := BODY.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
+	var goal_size := 24 if mobile else 18
+	var width := BODY.get_string_size(goal,HORIZONTAL_ALIGNMENT_LEFT,-1,goal_size).x
 	_box(34,31,width+39,45,PANEL)
 	_box(34,31,3,45,AMBER)
-	_text(53,60,goal,18)
-	if s.phase == "A":
+	_text(53,60,goal,goal_size)
+	if mobile:
+		if s.phase == "A":
+			_pill(1031,66,"A   "+_clock(ceilf(s.timer)),CORAL if s.timer <= 10 else LIGHT,32)
+		elif s.phase == "B":
+			_pill(1031,66,"LIGNE  B",AMBER,26)
+	elif s.phase == "A":
 		_box(1102,31,144,61,PANEL)
 		_text(1116,67,"A",23,AMBER,-1,TITLE)
 		_text(1150,73,_clock(ceilf(s.timer)),34,CORAL if s.timer <= 10 else LIGHT,-1,TITLE)
@@ -379,6 +455,7 @@ func _hud():
 		if a.state == "disabled" or (a.gauge < 1 and a.state == "patrol"):
 			continue
 		var point: Vector2 = street.project(a.x,a.y+2.25)
+		if mobile: point = touch.matrix.affine_inverse()*point
 		if point.x < -10 or point.x > 1290:
 			continue
 		var color := CORAL if a.state == "chase" else AMBER
@@ -389,14 +466,22 @@ func _hud():
 			_box(point.x-11,point.y-28,22,25,PANEL)
 			_text(point.x-11,point.y-9,state,20,color,22)
 	if b.assist and audio.hint:
-		_pill(638,109,audio.hint,LIGHT,16)
+		_pill(638,109,audio.hint,LIGHT,20 if mobile else 16)
 	if s.get("note_left",0.) > 0.:
 		var latest: String = s.found.back()
-		_pill(639,54,"+   "+Dossier.Archive.NOTES[latest].title+"    "+str(s.found.size())+"/4",AMBER,16)
+		_pill(960 if mobile else 639,120 if mobile else 54,"+   "+Dossier.Archive.NOTES[latest].title+"    "+str(s.found.size())+"/4",AMBER,16)
 	if s.p.hidden:
 		var spot: Vector2 = street.project(s.p.x,s.p.y+2.0)
-		_pill(spot.x,spot.y,"À COUVERT",DIM,14)
+		if mobile: spot = touch.matrix.affine_inverse()*spot
+		_pill(spot.x,spot.y,"À COUVERT",DIM,20 if mobile else 14)
 	if s.prompt:
+		if mobile:
+			var prompt := touch.hint(s.prompt)
+			var fs := 23
+			while fs > 13 and BODY.get_string_size(prompt,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x > 616:
+				fs -= 1
+			_pill(640,556,prompt,AMBER,fs)
+			return
 		var hint := b.hint(s.prompt)
 		var font_size := 19
 		if BODY.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x > 1180:

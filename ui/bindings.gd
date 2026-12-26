@@ -22,11 +22,19 @@ var sound := true
 var downpour := false
 var stereo := true
 var joy := false
+var low_quality := true
+var mobile := false
+
+func options() -> Array:
+	var result := ["assist", "reduced", "subtitles", "sound", "downpour", "stereo", "french", "keys", "pad"]
+	if mobile:
+		result.append("low_quality")
+	return result
 
 func load_settings():
 	var cfg := ConfigFile.new()
 	if cfg.load(profile) == OK:
-		for option in ["assist", "reduced", "subtitles", "sound", "downpour", "stereo", "french", "keys", "pad"]:
+		for option in options():
 			var v = cfg.get_value("options", option, get(option))
 			if typeof(v) != typeof(get(option)):
 				continue
@@ -37,7 +45,7 @@ func load_settings():
 
 func save():
 	var cfg := ConfigFile.new()
-	for option in ["assist", "reduced", "subtitles", "sound", "downpour", "stereo", "french", "keys", "pad"]:
+	for option in options():
 		cfg.set_value("options", option, get(option))
 	cfg.save(profile)
 

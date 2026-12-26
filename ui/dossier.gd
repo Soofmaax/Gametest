@@ -53,7 +53,7 @@ static func page(ui) -> void:
 		paragraph(ui,366,note.text)
 		ui._text(527,525,note.source,16,ui.DIM)
 		if note.sound:
-			ui._text(527,565,("A" if ui.b.joy else "Entrée")+"    /    Réécouter la scène fictive",17,ui.AMBER)
+			ui._text(527,565,("Toucher le titre" if ui.mobile else ("A" if ui.b.joy else "Entrée"))+"    /    Réécouter la scène fictive",17,ui.AMBER)
 
 # Projection azimut / hauteur, 14 px par degré. Les disques sont agrandis
 # pour la lecture. La silhouette urbaine, les fenêtres et les étoiles sont libres.
