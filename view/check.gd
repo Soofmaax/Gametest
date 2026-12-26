@@ -20,7 +20,7 @@ func exercise() -> void:
 	root.add_child(view)
 	view.sync(s,0.,false)
 	var original := view.get_child_count()
-	var ok := true
+	var ok := check_scenery(view)
 	for x in [201,163,100,75,56,33,6,97,214,240]:
 		s.p.x = x if x!=33 else 32.
 		s.p.y = 4. if x==56 else (2. if x==75 else 0.)
@@ -47,5 +47,40 @@ func exercise() -> void:
 			await RenderingServer.frame_post_draw
 			var path := output.path_join("blackout_%d.png" % x)
 			ok = ok and root.get_texture().get_image().save_png(path)==OK
-	print("Vue 3D · 10 positions · ", "OK" if ok else "ERREUR")
+	print("Vue 3D · météo, décor, 10 positions · ", "OK" if ok else "ERREUR")
 	quit(0 if ok else 1)
+
+
+func check_scenery(view: Street) -> bool:
+	var state := Director.create()
+	state.rain = false
+	view.sync(state,0.,false)
+	var initial: float = view.wrist.rotation.z
+	if view.shower.visible or view.asphalt.get_shader_parameter("rainy") == true:
+		return false
+	for led in view.indicators:
+		if led.visible:
+			return false
+	state.rain = true
+	state.time = .8
+	state.module = true
+	view.sync(state,1./60.,false)
+	if not view.shower.visible or not view.asphalt.get_shader_parameter("rainy"):
+		return false
+	for led in view.indicators:
+		if not led.visible:
+			return false
+	var animation: float = view.wrist.rotation.z
+	var angle: float = view.motors[0].rotation.z
+	if is_equal_approx(initial, animation) or is_zero_approx(angle):
+		return false
+	# La pause ne doit laisser avancer ni les voisins ni la ventilation.
+	view.sync(state,0.,false)
+	if view.wrist.rotation.z != animation or view.motors[0].rotation.z != angle:
+		return false
+	state.module = false
+	state.time = 0.
+	state.rain = false
+	view.sync(state,0.,true)
+	return (view.wrist.rotation.z == initial and is_zero_approx(view.motors[0].rotation.z)
+		and not view.shower.visible and not view.indicators[0].visible)

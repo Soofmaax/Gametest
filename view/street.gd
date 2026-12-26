@@ -49,8 +49,11 @@ func sync(s:Dictionary,dt:float,reduced:bool) -> void:
 		configure(s)
 	var t:float = s.time
 	var p:Dictionary = s.p
+	sync_industry(s.module,t,reduced)
 	asphalt.set_shader_parameter("clock",t)
-	rain.set_shader_parameter("clock",t)
+	set_weather(s.get("rain", true))
+	if shower.visible:
+		rain.set_shader_parameter("clock",t)
 	asphalt.set_shader_parameter("walker",Vector2(p.x,float(p.y<.03 and absf(p.vx)>.12)))
 	cart.position.x = s.cart
 	gate.position.y = 4.1*s.gate/3.
@@ -253,15 +256,17 @@ func make_object(obj:Dictionary) -> Node3D:
 			letters(n,0,2.28,.04,"—   —",ICE,.34)
 		"metal":
 			if x == 218.:
+				# Les sommets correspondent aux trois hauteurs de Nav.stair_height.
 				for i in 3:
-					box(n,0,.075+i*.15,.46,3.2-i*.8,.15,1.61,STEEL)
-				n.position.y = .45
-			box(n,0,.049,.46,1.6 if x==218 else 3.12,.084,1.61,"87979c")
+					var height := .06 if i == 2 else .15
+					box(n,0,i*.15+height*.5,.46,3.2-i*.8,height,1.61,STEEL)
+			var grate := pivot(n,0,.36,0) if x == 218. else n
+			box(grate,0,.049,.46,1.6 if x==218 else 3.12,.084,1.61,"87979c")
 			for i in 15:
 				if x==218 and abs(i-7)>3: continue
-				box(n,-1.4+i*.2,.1,.42,.089,.047,1.58,INK)
+				box(grate,-1.4+i*.2,.1,.42,.089,.047,1.58,INK)
 			for i in 6:
-				box(n,(-1.43+i*.51)*(.5 if x==218 else 1.),.081,1.28,.25,.063,.06,ORANGE)
+				box(grate,(-1.43+i*.51)*(.5 if x==218 else 1.),.081,1.28,.25,.063,.06,ORANGE)
 		"glass":
 			for i in 28:
 				var pos := rng.randf_range(-1.5,1.5)

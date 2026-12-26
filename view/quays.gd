@@ -1,13 +1,27 @@
-extends "res://view/kit.gd"
+extends "res://view/industry.gd"
 
 var rng := RandomNumberGenerator.new()
 var asphalt := ShaderMaterial.new()
 var rain := ShaderMaterial.new()
+var shower := MultiMeshInstance3D.new()
+var sky := Environment.new()
+var sun := DirectionalLight3D.new()
+
+
+func set_weather(rainy: bool) -> void:
+	if shower.visible == rainy:
+		return
+	shower.visible = rainy
+	asphalt.set_shader_parameter("rainy", rainy)
+	sky.background_color = Color("6c8c95" if rainy else "474766")
+	sky.fog_light_color = Color("466575" if rainy else "584f5d")
+	sky.ambient_light_color = Color("859fac" if rainy else "9b96a4")
+	sun.light_color = Color("bdf8ff" if rainy else "ffd597")
+
 
 
 func build_quays() -> void:
 	rng.seed = 20030814
-	var sky := Environment.new()
 	sky.background_mode = Environment.BG_COLOR
 	sky.background_color = Color("6c8c95")
 	sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -23,7 +37,6 @@ func build_quays() -> void:
 	var world := WorldEnvironment.new()
 	world.environment = sky
 	add_child(world)
-	var sun := DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-42,142,0)
 	sun.light_color = Color("bdf8ff")
@@ -47,7 +60,6 @@ func build_quays() -> void:
 		var pos := Vector3(rng.randf()*36, rng.randf()*18, rng.randf_range(-4,9))
 		var size := Vector3(0.012, rng.randf_range(.15,.55), 1)
 		drops.set_instance_transform(i,Transform3D(Basis.from_scale(size),pos))
-	var shower := MultiMeshInstance3D.new()
 	shower.multimesh = drops
 	shower.custom_aabb = AABB(Vector3(-20,-8,-10),Vector3(310,25,25))
 	rain.shader = preload("res://view/rain.gdshader")
@@ -74,6 +86,7 @@ func build_quays() -> void:
 	bridge()
 	platform()
 	details()
+	build_industry()
 	street_sign(3,"MAIN ST")
 	street_sign(96,"WASHINGTON ST")
 	street_sign(201,"ADAMS ST")
@@ -87,7 +100,7 @@ func tower(x:float,z:float) -> void:
 	block(x-2,h+.85,z,4,2,6,INK)
 	for i in 8:
 		for j in 6:
-			if rng.randf() < .39:
+			if rng.randf() < .22:
 				block(x-3.8+i*1.1,h-1.6-j*2.7,z+5.51,.46,.74,.05,"b5c8c0")
 
 
@@ -120,7 +133,7 @@ func warehouse(x:float) -> void:
 		block(x+j,4,z+.4,4.9,.26,1,INK)
 		for offset in [-2.18,2.18]:
 			block(x+j+offset,2,z+.38,.12,4,.22,STEEL)
-	if rng.randf() < .6:
+	if rng.randf() < .6 and x != 60.:
 		block(x-3,3.86,z+.91,1.6,.06,.08,ICE)
 		haze(self,x-3,3.84,z+1,6,3,ICE,.38)
 		haze(self,x-3,1.87,z+1,4,4,ICE,.12,.43)
@@ -129,7 +142,7 @@ func warehouse(x:float) -> void:
 	block(x+.15,5,z+.49,.18,10,.23,"61564d")
 	for i in range(4):
 		block(x+.15,1+i*2.7,z+.5,.25,.19,.25,INK)
-	if int(x/12)%2 == 0:
+	if int(x/12)%2 == 0 and x not in [48.,60.]:
 		# Escaliers de secours en porte-à-faux.
 		for floor_y in [5,8]:
 			block(x,floor_y,z+1.2,5,.18,2,INK)
@@ -218,7 +231,7 @@ func platform() -> void:
 
 func details() -> void:
 	# La chaussée reste libre. Toute cette couche est derrière le plan jouable.
-	for x in [0,96,132,168,196,226,240]:
+	for x in [0,96,132,168,196]:
 		for side in [-1,1]:
 			for i in 4:
 				var z := -6.0-i*5.
@@ -244,7 +257,7 @@ func details() -> void:
 		block(x,.67,-2.16,.19,.19,.29,STEEL)
 		block(x,.98,-2.3,.39,.04,.36,"dc7655")
 		block(x,.222,-2.3,.48,.12,.43,INK)
-	for x in [5,92,134,170,205,225]:
+	for x in [5,92,134,170,205]:
 		parked_van(x)
 	for x in [12,36,60,84,108,144,156,180]:
 		letters(self,x+3.,2.44,-5.51,"%02d"%int(x/6+1),"757b70",1.3)
@@ -259,7 +272,7 @@ func details() -> void:
 	# Repère de l'ancienne ligne en cuivre jusqu'à l'extraction.
 	for i in 8:
 		block(85.+1.4*i,2.26+sin(.46*i)*.15,-3.,1.41,.054,.072,RUST,cos(.46*i)*.046)
-	for x in [88,152,188,216]:
+	for x in [88,152,188]:
 		block(x,1.5,-2.8,1.14,1.92,.17,STEEL)
 		block(x,1.51,-2.69,.99,1.83,.07,"794536")
 		letters(self,x,2.08,-2.64,"14 / 08","d6cdb1",.18)
