@@ -30,7 +30,7 @@ if grep -Eq 'E: uses-permission|android:debuggable.*0xffffffff' <<< "$manifest";
     exit 1
 fi
 files=$(unzip -Z1 "$apk")
-for asset in project.binary mission_01.tscn.remap ui/touch.gdc ui/audio/voice_intro.ogg.import docs/GODOT-LICENSE.txt; do
+for asset in project.binary mission_01.tscn.remap ui/touch.gdc game/guide.gdc game/tutorial.gdc ui/guidance.gdc ui/audio/voice_{intro,countdown,handoff,learn{1..10}}.ogg.import docs/GODOT-LICENSE.txt; do
     grep -Fxq "assets/$asset" <<< "$files"
 done
 if grep -Eq '(^assets/(tests|builds|ui/source)/|\.(keystore|jks|p12)$)' <<< "$files"; then

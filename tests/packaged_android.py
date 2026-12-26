@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -49,8 +50,15 @@ def main():
             slot = str(os.getpid())
             play(previous, 60, "reopen.gd", "write", slot)
             play(current, 60, "reopen.gd", "read", slot)
+        # Le pilote d’initiation hérite du test tactile et utilise Learner.
+        # Monter ces deux pilotes dans la racine temporaire de l’APK extraite.
+        pilots = current / "tests"
+        pilots.mkdir()
+        for filename in ("touch.gd", "learner.gd"):
+            shutil.copyfile(ROOT / "tests" / filename, pilots / filename)
         for fps in (30, 60):
             print(f"Entrées tactiles à cadence imposée de {fps} images/s", flush=True)
+            play(current, fps, "intro_film.gd", "--touch")
             play(current, fps, "touch.gd", "--touch")
 
 
