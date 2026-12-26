@@ -1,0 +1,13 @@
+.godot/
+builds/
+*.tmp
+*.log
+*.pck
+*.exe
+*.x86_64
+*.apk
+*.idsig
+*.keystore
+*.jks
+*.p12
+export_credentials.cfg
