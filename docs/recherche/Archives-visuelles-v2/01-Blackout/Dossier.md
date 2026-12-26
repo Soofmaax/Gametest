@@ -1,0 +1,30 @@
+# 01 — Blackout | New York, DUMBO — 14 août 2003
+**Priorité documentaire :** proximité géographique, architecture, éclairage, communications. Aucun changement de code.
+
+## Vidéos d'époque, repérage
+Les indications de plans proviennent des notices des diffuseurs (pas de minutage inventé). Le montage et le son éventuel doivent être vérifiés au visionnage. Aucune vidéo protégée n'est copiée.
+
+| Source et date | Ce que la notice établit / quoi observer | Limite et droits |
+|---|---|---|
+| [AP Archive, Street level shots of blackouts in New York](https://www.youtube.com/watch?v=laCRtQ8J7Os) — filmé le 14/08/2003, mis en ligne le 21/07/2015 | Plans 2–5 : foule à pied, bâtiments, feux inactifs ; 6–9 : téléphones publics, appareils mobiles et files ; 11–14 : métro immobilisé, voyageurs assistés, alarme mentionnée ; 15–17 : déclarations de voyageurs. La description rapporte une chaleur d'environ 32 °C à Lower Manhattan. | Pas une preuve que chaque scène s'est déroulée à DUMBO. Les réactions à chaud ne prouvent pas la cause du blackout. AP : licence requise. |
+| [NBC Nightly News, Vanderbilt Television News Archive](https://tvnews.library.vanderbilt.edu/broadcasts/735477) — 14/08/2003 | Journal télévisé contemporain : reportages sur interruption de transport, communications, marche à pied et distributeurs. À comparer aux plans AP ; le pont évoqué dans le résumé est le 59th Street Bridge, pas le Manhattan Bridge. | Notice et résumé consultés ; conditions d'accès Vanderbilt/NBC. |
+| [ABC7 New York, archive republiée](https://www.youtube.com/watch?v=QcmFHl3GJtQ) | Journal local : prioritaire pour reconnaître l'affluence sur les ponts, l'évolution du contraste lumineux et les communications. | Date de mise en ligne distincte du tournage ; vérifier chaque séquence. |
+| [FilmArchivesNYC, stock footage](https://www.youtube.com/watch?v=QxLdrmlBUQI) | Référence visuelle supplémentaire de la ville pendant l'événement ; comparer le mobilier et la densité de foule. | Copie de stock sous licence, pas libre. |
+
+## Photos et cartes
+- **Fichier récupéré** : `DUMBO-2001-2002-orthophoto.png`, mosaïque de neuf tuiles officielles de la ville, nord en haut, zoom 18 (ArcGIS tuiles XYZ 77193–77195 / 98569–98571). Couvre le secteur de Water Street et du Manhattan Bridge ; l'ensemble 2001–02 comprend des prises couvrant Brooklyn, date de chaque tuile non confirmée. Le reliage visible est inhérent aux tuiles anciennes. **Pas** une image du 14 août 2003. [Service NYC_Orthos_2001_2](https://tiles.arcgis.com/tiles/yG5s3afENB5iO9fj/arcgis/rest/services/NYC_Orthos_2001_2/MapServer), crédit NYC GIS / titulaire de la couche, droits de redistribution commerciale à confirmer.
+- **Fichier récupéré** : `2003 New York City blackout.jpg`, Glitchnyc / User:Glitch010101, 14 août 2003, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), [notice](https://commons.wikimedia.org/wiki/File:2003_New_York_City_blackout.jpg). Vue new-yorkaise de la panne, lieu précis non attesté.
+- **2004** : [étude archéologique du rezonage DUMBO, p. 41](https://s-media.nyc.gov/agencies/lpc/arch_reports/1132.pdf#page=41), fond aérien OASIS 2004 ; [source municipale des orthos historiques](https://gis.nyc.gov/tiles/). L'export testé a rendu des tuiles vides ; aucun faux fichier conservé.
+- **Décembre 2002** : [Forgotten New York, dossier DUMBO](https://forgotten-ny.com/2002/12/brooklyn-dumbo/), photographies de rues : briques, anciennes structures industrielles, voies et inscriptions historiques. Consultation, droits de Kevin Walsh/photographes à demander.
+- **2003** : [fonds de repérages cinématographiques NYU/Brooklyn Historical Society](https://findingaids.library.nyu.edu/cbh/cbhm_0017/contents/aspace_e69948fe5237535dde9336d1ee5d328b/), boîte 17 dossier 7 (Manhattan Bridge 2003), 8 (Plymouth Street 2003), 10 (restaurant 81 Washington Street 2003) ; dossiers 4–5 2002. Dates de classement, photos à demander à l'archive, pas de numérisation récupérée.
+- **Ciel** : [NASA APOD, Bright Lights, Dark City, publication 18/08/2003](https://science.nasa.gov/image-article/apod-2003-august-18-bright-lights-dark-city/) : Lune et Mars sur la ville assombrie ; photographie créditée à son auteur, pas un visuel libre par défaut.
+- **Attention** [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/blackout-leaves-american-cities-in-the-dark-3719/) : une note de 2018 avertit que les dates de ses images satellitaires de cette page ne peuvent plus être confirmées. Ne pas utiliser ces deux images comme chronomètre ni carte précise des zones privées de courant.
+
+## Détails de référence validés / à vérifier
+- **C** : panne des feux, communications difficiles et files au téléphone public attestées dans New York par AP ; téléphones portables existent en 2003 mais pas smartphones actuels.
+- **C** : la municipalité a annoncé la réouverture de l'arche en 2008 (fermée à la circulation publique depuis 1991). Vérifier [archives NYCDOT](https://www.nyc.gov/html/dot/html/pr2008/pr08_035.shtml) auprès de l'institution si URL archivée : ne pas reproduire l'actuelle arche aménagée comme décor 2003. L'aménagement piéton contemporain n'est pas une preuve de son état pendant la panne.
+- **I** : répartition précise des fenêtres allumées, utilisateurs du téléphone de Water Street, état exact d'une enseigne, météo du coin de rue, passage sous l'arche : à vérifier, pas inférés de Manhattan.
+- **F** : module, Agents, Lignes mortes et ambiance audio recréée, indépendante de la panne réelle.
+- Liste de visionnage : hauteur et couleur des lampes, luminaires encore actifs, affiches datables, chaussures/sacoches, modèles d'appareils téléphoniques, circulation des piétons ; ne pas déduire d'itinéraires à partir de scènes compilées.
+
+**Autre vue précisément datée :** [NYPL, DUMBO, Brooklyn, June 28 2002](https://old-digitalcollections.nypl.org/items/bc85f6f0-8a28-0132-0c19-58d385a7bbd0) — William Meyers, image ID 5209091 ; droits du photographe à vérifier, consultation uniquement.
