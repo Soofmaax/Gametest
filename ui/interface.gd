@@ -345,6 +345,10 @@ func _menu():
 		_:
 			if title:
 				_badge("MISSION   /   01")
+				if mobile:
+					var version: String = ProjectSettings.get_setting("application/config/version", "")
+					if not version.is_empty():
+						_pill(1100, 103, "BÊTA   " + version, AMBER, 26)
 				_text(80, 235 if mobile else 259, "BLACKOUT", 120 if mobile else 148, LIGHT, -1, TITLE)
 				_text(87, 277 if mobile else 309, "D U M B O      /      B R O O K L Y N      •      2 0 0 3", 15, DIM)
 				y = 341
