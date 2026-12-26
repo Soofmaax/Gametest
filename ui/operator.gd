@@ -168,7 +168,7 @@ func _operator(line: String, s: Dictionary):
 		voice.stop()
 		if line != "":
 			voice.stream = _track("voice_"+line)
-			var offset: float = maxf(0, (10.0 if line == "final" else 6.0) - s.radio_left)
+			var offset: float = 0. if line.begins_with("learn") else maxf(0, (10.0 if line == "final" else 6.0) - s.radio_left)
 			if offset < voice.stream.get_length():
 				voice.play(offset)
 		last_line = line
@@ -222,6 +222,8 @@ func sync(mode: String, s: Dictionary, sound: bool):
 	listener_x = s.p.x
 	var paused := mode == "pause"
 	var line: String = s.radio if mode in ["play", "pause", "won"] and s.radio_left > 0 else ""
+	if s.get("lesson",{}) and mode in ["play","pause"]:
+		line = "learn%d" % s.lesson.step
 	var resetting: bool = s.time < last_time or (mode == "title" and previous_mode != mode)
 	if resetting or s.time > hint_until:
 		hint_priority = 0

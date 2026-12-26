@@ -137,7 +137,14 @@ if __name__ == '__main__':
     (out.parent/'lines.gd').write_text('extends RefCounted\n\n# Généré par source/sound.py\nconst TEXT := '
                                        + lines + 'const SPEAKER := '
                                        + json.dumps(speakers, ensure_ascii=False) + '\n')
+    # Conserver la séquence de synthèse des sons déjà distribués.
+    original, tutorial = {}, {}
     for key, text in json.loads(lines).items():
+        group = tutorial if key.startswith("learn") or key in ("countdown", "handoff") else original
+        group[key] = text
+    for key, text in original.items():
         radio(key, text)
     street()
     dry()
+    for key, text in tutorial.items():
+        radio(key, text)
