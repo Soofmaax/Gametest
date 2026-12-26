@@ -40,7 +40,4 @@ static func run(main) -> void:
 			print("TEST ",line," toit=",roof," ",main.mode," t=",snappedf(main.s.time,.01))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("BLACKOUT TEST ", "OK" if ok else "ECHEC")
-	main.mode = "quit"
-	main.ui.queue_free()
-	await tree.create_timer(.25).timeout
-	tree.quit(0 if ok else 1)
+	main.shutdown(0 if ok else 1)

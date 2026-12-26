@@ -11,5 +11,11 @@ for test in tests/movement ai/tests tests/checkpoints tests/routes tests/input_r
     timeout 120 "$engine" --headless "${flags[@]}" --script "res://$test.gd"
 done
 for stage in write read; do
-    timeout 60 "$engine" --headless --script res://tests/reopen.gd -- "$stage" "$$"
+    # Le moteur peut signaler une fuite à la sortie malgré un code de retour nul.
+    output=$(timeout 60 "$engine" --headless --fixed-fps 60 --script res://tests/reopen.gd -- "$stage" "$$" 2>&1) || {
+        printf '%s\n' "$output" >&2
+        exit 1
+    }
+    printf '%s\n' "$output"
+    if grep -Eq 'ERROR:|instances were leaked' <<< "$output"; then exit 1; fi
 done

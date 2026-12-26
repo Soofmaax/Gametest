@@ -71,10 +71,17 @@ func command(action: String) -> void:
 		"continue":
 			mode = "play"
 		"quit":
-			mode = "quit"
-			ui.queue_free()
-			await get_tree().create_timer(.2).timeout
-			get_tree().quit()
+			shutdown()
+
+func shutdown(code := 0) -> void:
+	mode = "quit"
+	ui.queue_free()
+	await ui.tree_exited
+	# Le mixeur libère les lecteurs Ogg en temps réel, même avec --fixed-fps.
+	var until := Time.get_ticks_msec() + 200
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	get_tree().quit(code)
 
 func _physics_process(dt: float) -> void:
 	match mode:
