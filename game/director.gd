@@ -5,6 +5,8 @@ const Brain = preload("res://ai/brain.gd")
 const Street = preload("res://game/water_street.gd")
 const Interactable = preload("res://game/interactable.gd")
 const Phone = preload("res://game/phone.gd")
+const Tutorial = preload("res://game/tutorial.gd")
+const Guide = preload("res://game/guide.gd")
 const WARNING := 4.
 const SPAWN_DISTANCE := 15.
 const IDLE := {"axis":0., "up":false,"down":false,"use":false,"jump":false,"crouch":false,"run":false}
@@ -30,16 +32,16 @@ static func say(s: Dictionary, id: String) -> void:
 static func objective(s: Dictionary) -> void:
 	match s.phase:
 		"out":
-			s.goal = "Main Street   /   Récupérer le module"
+			s.goal = "Module à Main Street   /   Vers la gauche"
 			s.target = Street.MAIN
 		"return":
-			s.goal = "Repartir à droite   /   Quitter l’entrepôt"
+			s.goal = "Sortie à droite   /   Puis %d s pour A" % int(Phone.LIMIT)
 			s.target = 20.
 		"A":
-			s.goal = "Washington   /   Décrocher sur A"
+			s.goal = "A   /   Décrocher dans la cour de Washington"
 			s.target = Street.COURT
 		"B":
-			s.goal = "Sous l’arche   /   Décrocher sur B"
+			s.goal = "A coupée   /   Décrocher sur B sous l’arche"
 			s.target = Street.ARCH
 	s.prompt = Interactable.hint(s)
 
@@ -81,6 +83,9 @@ static func outbound(s: Dictionary) -> void:
 	elif s.stage == 2 and x < 93:
 		say(s,"fork")
 		s.stage = 3
+	if x < 30. and not s.get("briefed",false) and not s.module:
+		s.briefed = true
+		say(s,"countdown")
 	if s.module:
 		s.phase = "return"
 		s.slot = 2
@@ -109,6 +114,12 @@ static func inbound(s: Dictionary, dt: float) -> void:
 		s.reinforce = WARNING
 
 static func tick(s: Dictionary, c: Dictionary, dt: float) -> String:
+	if s.get("lesson",{}):
+		Tutorial.tick(s,c,dt)
+		if not s.lesson:
+			say(s,"handoff")
+			objective(s)
+		return "play"
 	if s.phase == "won":
 		return "won"
 	s.time += dt
@@ -141,8 +152,8 @@ static func tick(s: Dictionary, c: Dictionary, dt: float) -> String:
 	for a in s.agents:
 		if a.state == "chase":
 			pursuit = true
-		if a.contact >= .29999:
-			s.reason = a.last_stimulus
+		if a.contact + .000001 >= Brain.T.CONTACT_TIME:
+			s.reason = Guide.capture(a.last_stimulus)
 	if pursuit and not s.alert:
 		s.events.append("alert")
 	s.alert = pursuit

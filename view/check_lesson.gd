@@ -65,7 +65,8 @@ func exercise() -> void:
 				expect(not view.marker.visible and view.landed.visible,"L'Agent suit la canette")
 				var guard := street.project(state.agents[0].x,1.5)
 				expect(root.get_visible_rect().has_point(guard),"Patrouille hors champ")
-			if tag not in frames and lesson.elapsed >= .42:
+			# La canette passe en vol dès 0,3 s et masque ensuite le repère de départ.
+			if tag not in frames and lesson.elapsed >= (.2 if tag == "10" else .42):
 				frames[tag] = true
 				if output:
 					await capture(str(low)+"_"+tag)

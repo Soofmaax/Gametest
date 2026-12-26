@@ -53,7 +53,7 @@ static func _next(s: Dictionary) -> void:
 	lesson.step += 1
 	lesson.elapsed = 0.
 	s.target = lesson.focus
-	if lesson.step == 6:
+	if lesson.step == 7:
 		s.agents.append(Brain.create(171.5,171.2,174.,1))
 
 
@@ -220,7 +220,7 @@ static func tick(s: Dictionary, c: Dictionary, dt: float) -> void:
 		s.events.append("buzz" if s.light == 1. else "click")
 	_advance(s,c)
 	Interaction.projectile(s,dt)
-	if s.lesson.step >= 6:
+	if s.lesson.step >= 7:
 		_demo(s,dt)
 	if s.lesson:
 		_hint(s)

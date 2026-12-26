@@ -11,6 +11,21 @@ func advance(n: int):
 		Player.tick(s,c,STEP)
 		c.jump = false
 
+func simple_jumps():
+	# Partir du pied de chaque obstacle sans aucune course préalable.
+	c.run = false
+	s.gate = 3.
+	for center in s.blocks + [81.,77.]:
+		s.cart = 77. if center == 77. else 81.
+		for direction in [-1.,1.]:
+			s.p = Player.create()
+			s.p.x = center - direction * Player.EDGE
+			c.axis = direction
+			c.jump = true
+			advance(100)
+			assert((s.p.x-center)*direction > Player.EDGE and s.p.ground)
+	print("OK · sauts simples sans élan devant les huit caisses et le chariot, dans les deux sens")
+
 func _initialize():
 	advance(240)
 	assert(is_equal_approx(s.p.x,184.+Player.EDGE))
@@ -46,4 +61,5 @@ func _initialize():
 	Street.illuminate(s,.11)
 	assert(s.light == 1.)
 	print("OK · course, saut, accroupi, grille, échelle, chute, lampe")
+	simple_jumps()
 	quit()

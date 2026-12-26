@@ -10,6 +10,7 @@ class Run extends "res://game/mission.gd":
 	var ending := 0
 	func _ready():
 		super._ready()
+		ui.b.tutorial = false
 		ui.b.assist = true
 		ui.b.sound = true
 		ui.b.subtitles = true

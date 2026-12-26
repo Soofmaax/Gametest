@@ -7,6 +7,8 @@ const Interface = preload("res://ui/interface.gd")
 
 var mode := "title"
 var s := Director.create()
+var guide := Director.Guide.new()
+var suspended := {}
 var save := Checkpoint.new()
 var street := Street.new()
 var ui := Interface.new()
@@ -72,22 +74,59 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		debug_panel.visible = not debug_panel.visible
 
 func store() -> void:
+	if suspended:
+		return
 	disk_error = not save.freeze(s)
 	if disk_error:
 		push_warning("Impossible d’écrire le point de reprise sur disque.")
+
+func start(practice := false) -> void:
+	s = Director.create()
+	guide = Director.Guide.new()
+	s.rain = ui.b.downpour
+	if practice or ui.b.tutorial:
+		Director.Tutorial.start(s)
+		if practice:
+			s.practice = true
+	store()
+	mode = "play"
+
+func leave_practice() -> void:
+	if suspended:
+		s = suspended.state
+		guide = suspended.guide
+		suspended = {}
+		mode = "pause"
 
 func command(action: String) -> void:
 	if mode == "quit":
 		return
 	match action:
 		"new":
-			s = Director.create()
-			s.rain = ui.b.downpour
-			store()
+			start()
+		"replay_tutorial":
+			if mode == "pause" and not suspended:
+				suspended = {"state":s, "guide":guide}
+				start(true)
+		"leave_practice":
+			leave_practice()
+		"skip_tutorial":
+			if suspended:
+				leave_practice()
+			elif s.get("lesson",{}):
+				Director.Tutorial.skip(s)
+				store()
+				mode = "play"
+		"remind":
+			if s.get("lesson",{}):
+				ui.audio.last_line = ""
+			else:
+				guide.remind(s)
 			mode = "play"
 		"restart","resume":
 			if not save.snapshot.is_empty():
 				s = save.restore()
+				guide = Director.Guide.new()
 				mode = "play"
 		"title":
 			s = Director.create()
@@ -115,11 +154,19 @@ func _physics_process(dt: float) -> void:
 		"title": s.time += dt
 		"play":
 			var prev: int = s.slot
+			var step: int = s.get("lesson",{}).get("step",0)
 			mode = Director.tick(s,read_controls(),dt)
-			if mode == "caught":
-				delay = 2.
-			elif s.slot != prev:
-				store()
+			if step:
+				if not s.lesson and suspended:
+					leave_practice()
+				elif step != s.lesson.get("step",0):
+					store()
+			elif mode == "caught":
+				delay = 3.5
+			elif mode == "play":
+				guide.update(s,dt,ui.b.help_enabled)
+				if s.slot != prev:
+					store()
 		"caught":
 			delay -= dt
 			if delay <= 0.:

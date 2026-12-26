@@ -70,7 +70,7 @@ func walkthrough(rain: bool, slow: bool) -> Dictionary:
 			if slow and not detour(s,seen):
 				printerr("Interruption pénalisante à l'étape ",old)
 				return {}
-		if old <= 5 and not s.agents.is_empty():
+		if old <= 6 and not s.agents.is_empty():
 			return {}
 		if not safe_tick(s,learner.drive(s)):
 			return {}

@@ -9,6 +9,7 @@ func go():
 	main.save.path = path
 	root.add_child(main)
 	await process_frame
+	main.ui.b.tutorial = false
 	main.command("new")
 	await create_timer(.2).timeout
 	main.command("pause")

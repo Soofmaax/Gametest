@@ -6,6 +6,7 @@ static func run(main) -> void:
 	var tree: SceneTree = main.get_tree()
 	var path: String = main.save.path
 	main.set_physics_process(false)
+	main.ui.b.tutorial = false
 	var ok := true
 	for line in ["A","B"]:
 		for roof in [true,false]:

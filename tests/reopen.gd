@@ -24,6 +24,7 @@ func play():
 		assert(not main.s.rain)
 	else:
 		main.ui.b.downpour = false
+		if "tutorial" in main.ui.b: main.ui.b.tutorial = false
 		main.command("new")
 	for step in 9600:
 		var s: Dictionary = main.s

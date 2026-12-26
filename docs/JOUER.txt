@@ -5,6 +5,11 @@ Extraire tout le ZIP. Windows 64 bits : lancer Blackout.exe.
 Linux x86_64 : lancer ./Blackout.x86_64 (chmod +x si nécessaire).
 Un pilote OpenGL 3.3 est requis. Aucun compte ou téléchargement dans le jeu.
 
+L’initiation est active par défaut au début d’une nouvelle mission.
+La pause permet de la passer ou la rejouer, de consulter les commandes,
+de régler les aides et de demander un rappel. Une ancienne partie reste
+accessible avec Reprendre.
+
 Depuis Adams, partir à gauche jusqu’au module. Revenir vers la droite.
 Décrocher le téléphone qui sonne. L’Opérateur peut se tromper.
 
