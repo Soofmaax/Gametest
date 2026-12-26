@@ -7,11 +7,11 @@ tts = espeakng_loader.load_library()
 rate = tts.espeak_Initialize(2, 0, espeakng_loader.get_data_path().encode(), 0)
 assert rate == 22050
 assert tts.espeak_SetVoiceByName(b'fr') == 0
-tts.espeak_SetParameter(1, 163, 0)
-tts.espeak_SetParameter(3, 37, 0)
 
 
-def synth(text):
+def synth(text, pitch=37, pace=163):
+    tts.espeak_SetParameter(1, pace, 0)
+    tts.espeak_SetParameter(3, pitch, 0)
     blocks = []
 
     @c.CFUNCTYPE(c.c_int, c.c_void_p, c.c_int, c.c_void_p)
