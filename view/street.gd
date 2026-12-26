@@ -4,6 +4,7 @@ extends "res://view/quays.gd"
 
 const Actor = preload("res://view/actor.gd")
 
+const Rehearsal = preload("res://view/rehearsal.gd")
 const LowDetail = preload("res://view/low_detail.gd")
 var low_quality := false
 var detail: LowDetail
@@ -11,6 +12,7 @@ var establishing := false
 var camera := Camera3D.new()
 var runner := Actor.new()
 var guards := []
+var exercise := Rehearsal.new()
 var gate:Node3D
 var lock_light:Node3D
 var door:Node3D
@@ -32,6 +34,8 @@ func _ready() -> void:
 	build_gate()
 	build_shadow()
 	missile = make_object({"x":0., "y":0., "kind":"can"})
+	add_child(exercise)
+	exercise.build(make_crate(Rehearsal.BOX_X,false),make_object({"x":0., "y":0., "kind":"can"}))
 
 
 func set_low_quality(enabled: bool) -> void:
@@ -55,7 +59,8 @@ func project(x:float,y:float) -> Vector2:
 func configure(s:Dictionary) -> void:
 	cart = make_crate(s.cart,true)
 	for x in s.blocks:
-		make_crate(x,false)
+		if x != Rehearsal.BOX_X:
+			make_crate(x,false)
 	for obj in s.objects:
 		apparatus.append(make_object(obj))
 	flush()
@@ -121,7 +126,11 @@ func sync(s:Dictionary,dt:float,reduced:bool) -> void:
 				item.scale = Vector3.ONE
 				continue
 			item.scale = Vector3.ONE*(1.+.11*sin(t*9.))
-	frame_player(p,t,dt,danger,reduced)
+	var lesson: Dictionary = s.get("lesson",{})
+	if not lesson.is_empty() and not exercise.trial.visible:
+		following = false
+	exercise.sync(s,lesson,reduced)
+	frame_player(p,t,dt,danger,reduced,lesson)
 
 
 func animate_toss(toss:Dictionary) -> void:
@@ -134,8 +143,19 @@ func animate_toss(toss:Dictionary) -> void:
 		missile.rotation.z = u*TAU*1.72
 
 
-func frame_player(p:Dictionary,t:float,dt:float,danger:bool,reduced:bool) -> void:
+func frame_player(p:Dictionary,t:float,dt:float,danger:bool,reduced:bool,lesson:Dictionary) -> void:
 	var target := Vector3(p.x+p.dir*3.75,2.38+clampf(p.y*.54,0.,2.5),0.)
+	if not lesson.is_empty():
+		# L'Agent et la cachette restent ensemble dans le champ même si le
+		# joueur fait demi-tour pour se mettre à couvert après le lancer.
+		target.y = 1.65 + clampf(p.y*.54,0.,2.5)
+		target.x = p.x-3.1
+		if p.x<181. and lesson.get("kind","") in ["hide","watch","throw","can"]:
+			# Dégager l’espace pour les commandes tactiles en bas de l’écran.
+			target.y = 1.27
+			target.x = maxf(172.,p.x-4.7)
+			if lesson.step >= 9:
+				target.x = 175.5
 	if p.x<12. or p.x>232.:
 		target.x = clampf(target.x,7.,238.)
 	if following and absf(focus.x-target.x)<14.:
@@ -149,7 +169,7 @@ func frame_player(p:Dictionary,t:float,dt:float,danger:bool,reduced:bool) -> voi
 	var shake := 0.0 if reduced else zoom*sin(19.*t)*.034
 	# Plan large sur la grille au départ. Le contrôle reste immédiat.
 	var wide := 0.0
-	if establishing and not reduced:
+	if establishing and not reduced and lesson.is_empty():
 		wide = (1.-smoothstep(.85,3.8,t)) * smoothstep(194.,201.,p.x)
 	camera.fov = 30.0 + zoom*4.3 + wide*14.
 	# Changement de perspective léger aux carrefours, caméra toujours
