@@ -31,3 +31,17 @@ remplace ce point. F3 affiche les données de débogage.
 
 Godot 4.8, polices Anton et DejaVu Sans. Voir le dossier licences.
 Création originale, voix de synthèse eSpeak NG. Aucune musique.
+
+Carnet historique
+Le 14 août 2003, une panne majeure touche une partie des États-Unis et
+du Canada. L’heure de 23 h à Brooklyn est un choix de fiction. Dans
+cette histoire, une organisation exploite la panne et rallume ses
+capteurs sur batteries. Les Agents et les Lignes mortes sont inventés.
+
+En passant près des voisins, des rails, de la radio ou de la fabrique,
+utiliser la commande d’interaction pour relever un indice. Chaque
+extraction donne accès au dossier « Ce qui s’est réellement passé »,
+même avec zéro indice. Les scènes sonores débloquées sont réécoutables.
+Le menu principal propose une vue calculée de la Lune et de Mars.
+Sous Options, on peut désactiver la spatialisation ou choisir la pluie
+pour la prochaine partie. Une reprise conserve la météo du checkpoint.

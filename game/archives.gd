@@ -12,7 +12,7 @@ const NOTES := {
 		"x":132., "title":"Sous les pavés", "action":"Examiner les rails", "sound":"",
 		"source":"NYC LPC · DUMBO Historic District · LP-2279", "date":"18 / 12 / 2007",
 		"certainty":"Repère postérieur",
-		"text":"Les rails évoquent le passé industriel du quartier. Le classement du secteur date de 2007. L’état des pavés et le tracé précis de ces rails en août 2003 restent inconnus."
+		"text":"Les rails évoquent le passé industriel du quartier. Le classement municipal date de 2007. L’état des pavés et le tracé précis de ces rails en août 2003 restent inconnus."
 	},
 	"air": {
 		"x":120., "title":"Une radio à piles", "action":"Écouter le bulletin", "sound":"bulletin",
