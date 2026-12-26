@@ -17,4 +17,5 @@ touch builds/.gdignore
 "$engine" --headless --import
 "$engine" --headless --export-release Android
 tools/check_apk.sh
-(cd builds/android && sha256sum Blackout-0.9.0.apk > Blackout-0.9.0.apk.sha256)
+version=$(sed -n 's|^config/version="\(.*\)"$|\1|p' project.godot)
+(cd builds/android && sha256sum "Blackout-$version.apk" > "Blackout-$version.apk.sha256")

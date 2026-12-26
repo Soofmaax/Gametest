@@ -2,7 +2,10 @@
 # Contrôle indépendant du paquet livré, sans clé privée ni appareil connecté.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-apk=${1:-builds/android/Blackout-0.9.0.apk}
+version=$(sed -n 's|^config/version="\(.*\)"$|\1|p' project.godot)
+code=$(sed -n 's|^version/code=\([0-9]*\)$|\1|p' export_presets.cfg)
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]]
+apk=${1:-builds/android/Blackout-$version.apk}
 sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
 if [[ -n "$sdk" ]]; then export PATH="$sdk/build-tools/36.1.0:$PATH"; fi
 test -s "$apk"
@@ -14,7 +17,7 @@ grep -q 'Verified using v2 scheme .*true' <<< "$signature"
 badging=$(aapt dump badging "$apk")
 manifest=$(aapt dump xmltree "$apk" AndroidManifest.xml)
 grep -E '^(package|sdkVersion|targetSdkVersion|native-code):' <<< "$badging"
-grep -q "^package: name='com.soofmaax.blackout' versionCode='9' versionName='0.9.0'" <<< "$badging"
+grep -Fq "package: name='com.soofmaax.blackout' versionCode='$code' versionName='$version'" <<< "$badging"
 grep -qx "sdkVersion:'24'" <<< "$badging"
 grep -qx "targetSdkVersion:'36'" <<< "$badging"
 grep -qx "native-code: 'arm64-v8a' 'armeabi-v7a'" <<< "$badging"

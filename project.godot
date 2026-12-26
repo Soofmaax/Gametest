@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="Blackout"
+config/version="0.9.1"
 config/description="Mission 01 · DUMBO"
 run/main_scene="res://mission_01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
