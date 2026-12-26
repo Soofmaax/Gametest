@@ -173,10 +173,17 @@ func route(line: String, high: bool) -> bool:
 	if main.mode != "play" or main.s.rain != ui.b.downpour:
 		return fail("nouvelle partie")
 	main.set_physics_process(true)
+	return await finish_route(line,high,false)
+
+
+func finish_route(line: String, high: bool, guided: bool) -> bool:
 	# Espacer le rafraîchissement 3D pendant le parcours accéléré. Les entrées,
 	# les notifications, les checkpoints et la physique restent ceux de Mission01.
 	main.set_process(false)
 	var pilot := Pilot.new()
+	if guided:
+		pilot.waited["177out"] = 0. # La démo s’achève déjà à couvert.
+
 	var roof := [false,false]
 	for step in 420 * 60:
 		var requested := pilot.drive(main.s,high,line)
@@ -199,11 +206,12 @@ func route(line: String, high: bool) -> bool:
 		return fail("checkpoint sur disque")
 	if main.save.snapshot.rain != main.s.rain or not main.save.snapshot.module:
 		return fail("état sauvegardé")
-	if not high and main.save.snapshot.found.size() != 4:
+	# La scène des voisins se trouve avant le dernier abri d’initiation.
+	if not high and main.save.snapshot.found.size() != (3 if guided else 4):
 		return fail("indices sur la voie basse")
 	if not await choose(ui.Dossier.HEADING) or ui.page != "archive" or not await choose("Retour"):
 		return fail("dossier de fin")
-	print("OK tactile · ",line," toit=",high," pluie=",main.s.rain," temps=",main.s.time)
+	print("OK tactile · ",line," initiation=",guided," toit=",high," pluie=",main.s.rain," temps=",main.s.time)
 	return await choose("Menu principal") and main.mode == "title"
 
 

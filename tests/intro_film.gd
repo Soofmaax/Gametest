@@ -4,10 +4,7 @@ extends "res://tests/touch.gd"
 ## Toutes les actions passent par les boutons de l'interface tactile.
 const Learner = preload("res://tests/learner.gd")
 
-func check_all() -> bool:
-	await create_timer(1.7).timeout
-	if not ui.mobile or not ui.b.tutorial or not await choose("Nouvelle mission"):
-		return fail("nouvelle mission guidée")
+func initiation() -> bool:
 	var learner := Learner.new()
 	var last := 0
 	while main.s.get("lesson",{}):
@@ -26,6 +23,23 @@ func check_all() -> bool:
 		return fail("fin de l’initiation")
 	if not main.save.load_disk() or main.save.snapshot.lesson or not main.save.snapshot.p.hidden:
 		return fail("point à couvert")
+	return true
+
+
+func check_all() -> bool:
+	await create_timer(1.7).timeout
+	if not ui.mobile or not ui.b.tutorial or not await choose("Nouvelle mission"):
+		return fail("nouvelle mission guidée")
+	if not await initiation():
+		return false
+	if "--extract" in OS.get_cmdline_user_args():
+		if not await finish_route("A",true,true):
+			return false
+		if not await choose("Nouvelle mission") or not await choose("Remplacer la sauvegarde"):
+			return fail("nouvelle partie pour B")
+		if not await initiation():
+			return false
+		return await finish_route("B",false,true)
 	await create_timer(3.6).timeout
 	# Quitter l'abri et commencer la vraie mission.
 	tap(ui.touch.center("use"))

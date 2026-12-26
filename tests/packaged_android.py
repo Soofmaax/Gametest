@@ -58,7 +58,7 @@ def main():
             shutil.copyfile(ROOT / "tests" / filename, pilots / filename)
         for fps in (30, 60):
             print(f"Entrées tactiles à cadence imposée de {fps} images/s", flush=True)
-            play(current, fps, "intro_film.gd", "--touch")
+            play(current, fps, "intro_film.gd", "--touch", "--extract")
             play(current, fps, "touch.gd", "--touch")
 
 
