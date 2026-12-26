@@ -1,6 +1,66 @@
 # Gametest — Mission 01 : Blackout
 
-Dépôt privé du jeu, titre final à définir. **État initial : cahier des charges, pas encore de jeu compilé.**
+Dépôt privé du jeu, titre final à définir. **Prototype jouable pour PC x86-64, Godot 4.8 stable et GDScript.** Budget utilisé pour les outils et les ressources du jeu **0 €**.
+
+## Jouer à Blackout
+
+Décompresser l’archive de sa plateforme et lancer `Blackout.exe` ou `./Blackout.x86_64`. Le jeu fonctionne hors ligne avec un pilote OpenGL 3.3. Les paquets sont générés dans `builds/`, exclu du suivi Git. L’exécutable Windows est non signé.
+
+Partir à gauche depuis Adams et atteindre Main. À l’aller, les auvents bordés de bleu permettent de disparaître dans un renfoncement. Observer la direction des torches, surveiller la jauge et se méfier des sols bruyants. Une canette se ramasse puis se lance dans la direction du regard. Les caisses se franchissent en sautant vers elles.
+
+Au quai, pousser le chariot depuis sa droite, sauter dessus puis grimper à l’échelle. Le passage inondé et la porte offrent une seconde voie. Après avoir pris le module, repartir à droite. Les voies de l’aller et du retour sont indépendantes. Décrocher le combiné allumé. Si A est coupée, poursuivre jusqu’à B sous l’arche.
+
+| Action | Clavier | Manette |
+|---|---|---|
+| Marcher | Q ou A, D | Stick gauche horizontal |
+| Grimper, descendre | Z ou W, S | Stick gauche vertical |
+| Courir, s’accroupir | Maj, Ctrl | Gâchette droite, bouton droit |
+| Sauter, grimper | Espace | Bouton bas |
+| Interagir, se cacher ou ressortir | E | Bouton gauche |
+| Pause | Échap | Start |
+
+- Le guide de terrain et les options sont accessibles depuis le titre et la pause. Les commandes de jeu se réaffectent dans **Options → Commandes**. F3 affiche les données de débogage.
+- Les sous-titres, les indicateurs de bruit et de direction, le son et la réduction des secousses et clignotements sont réglables.
+- Sauvegarde automatique au départ, après la première patrouille et lors de la prise du module. **Reprendre** restaure le dernier point. Relancer une nouvelle mission remplace cette sauvegarde. Fichiers `blackout-v1.save` et `controls.cfg` dans le dossier utilisateur de Godot, en général `%APPDATA%/Godot/app_userdata/Blackout` sous Windows ou `~/.local/share/godot/app_userdata/Blackout` sous Linux.
+
+## Lancer depuis les sources
+
+Installer [Godot 4.8 stable standard](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable), importer `project.godot` et lancer avec F5. Les sons et polices sont fournis. En ligne de commande depuis la racine du dépôt, utiliser le binaire 4.8. Sur la machine de développement cloud, exécuter au préalable `export PATH="/workspace/.gametest-tools:$PATH"`.
+
+```sh
+godot --version
+godot --headless --import
+godot --path .
+```
+
+La simulation tourne à 60 Hz. `game/mission.gd` pilote les modes de jeu. `game/director.gd` orchestre la mission et délègue le mouvement, les interactions, la lumière, les bruits et les lignes. Les données de simulation sont séparées des nœuds de rendu afin de permettre les reprises et les tests sans écran. Voir `ai/tuning.gd`, `game/player.gd`, `game/phone.gd` et `game/water_street.gd` pour les réglages. Le décor et les personnages sont générés dans `view/`. Les menus, la radio et les commandes se trouvent dans `ui/`.
+
+## Tester et exporter
+
+Avec Bash et GNU timeout, `tests/run.sh` importe les ressources et exécute la suite. Sous Windows, chaque test peut être lancé séparément avec Godot. Le pilote de test produit des entrées à partir de l’état du monde. Il dispose d’informations sur les patrouilles hors champ, ses temps ne représentent donc pas une première partie humaine.
+
+```sh
+godot --headless --script res://tests/routes.gd
+godot --headless --fixed-fps 60 --script res://tests/input_routes.gd
+godot --headless -- --verify
+```
+
+Installer les modèles d’export officiels **4.8.stable** dans le gestionnaire de modèles de Godot. Les deux préréglages sont dans `export_presets.cfg`. Pour produire les archives avec les licences, utiliser `tools/export_pc.sh` sous Linux avec Bash, zip, unzip et sha256sum. Pour les binaires seuls, après import, utiliser les commandes suivantes.
+
+```sh
+mkdir -p builds/windows builds/linux
+godot --headless --export-release "Windows Desktop" builds/windows/Blackout.exe
+godot --headless --export-release Linux builds/linux/Blackout.x86_64
+```
+
+Pour vérifier le jeu exporté depuis son dossier, lancer `./Blackout.x86_64 --headless -- --verify` ou `.\Blackout.exe --headless -- --verify` sous Windows. Le contrôle utilise une sauvegarde temporaire dédiée et doit finir sur `BLACKOUT TEST OK` dans le journal de Godot. Le mode normal ouvre le menu principal.
+
+- [Bilan des essais et limites](docs/VALIDATION.md)
+- [Mesures de Water Street et adaptation](docs/REPERES.md)
+- [Sons, voix et polices](ui/SOURCES.md)
+- [Licence du moteur](docs/GODOT-LICENSE.txt) et [composants tiers](docs/GODOT-COPYRIGHT.txt)
+
+## Cahier des charges d’origine
 
 ## Vision du jeu
 

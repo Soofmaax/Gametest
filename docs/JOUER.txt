@@ -1,0 +1,33 @@
+BLACKOUT      MISSION 01  /  BROOKLYN
+Prototype hors ligne. Fiction inspirée de la panne de 2003.
+
+Extraire tout le ZIP. Windows 64 bits : lancer Blackout.exe.
+Linux x86_64 : lancer ./Blackout.x86_64 (chmod +x si nécessaire).
+Un pilote OpenGL 3.3 est requis. Aucun compte ou téléchargement dans le jeu.
+
+Depuis Adams, partir à gauche jusqu’au module. Revenir vers la droite.
+Décrocher le téléphone qui sonne. L’Opérateur peut se tromper.
+
+Q/D ou A/D     Marcher                         Stick gauche
+Maj            Courir                          Gâchette droite
+Ctrl           Avancer accroupi                Bouton droit
+Espace         Sauter, grimper                 Bouton bas
+Z ou W / S     Monter / descendre              Stick vertical
+E              Interagir, se cacher, sortir    Bouton gauche
+Échap          Pause                           Start
+
+Sauter les caisses en avançant. Sous un auvent aux bords bleus, utiliser
+E pour se cacher et E encore pour ressortir. Sur une canette, utiliser E
+puis E à nouveau face à la direction du lancer, à l’écart d’un objet.
+Pousser le chariot depuis sa droite avec E, puis sauter dessus avant
+de grimper. Ou passer en bas et ouvrir la porte. Au retour, le choix
+reste libre. La ligne B n’est disponible qu’après la coupure de A.
+
+Le menu Options permet de changer les commandes, les sous-titres, le son,
+les repères et les effets visuels. Les sauvegardes sont automatiques au
+départ, après la première patrouille et lors de la prise du module.
+Reprendre restaure le dernier point enregistré. Une nouvelle mission
+remplace ce point. F3 affiche les données de débogage.
+
+Godot 4.8, polices Anton et DejaVu Sans. Voir le dossier licences.
+Création originale, voix de synthèse eSpeak NG. Aucune musique.
